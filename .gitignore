@@ -1,0 +1,23 @@
+# Environment variables and secret configuration
+.env
+
+# Python virtual environments (installed packages)
+.venv/
+venv/
+
+# Python-generated cache files
+__pycache__/
+*.py[cod]
+
+# Operating system files
+.DS_Store
+
+# Editor-specific settings
+.vscode/
+.idea/
+
+# Generated Django static files
+staticfiles/
+
+# User-uploaded media files
+media/
