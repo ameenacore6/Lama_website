@@ -1,6 +1,5 @@
 from django.shortcuts import render, redirect,get_object_or_404
 from django.contrib.auth import login,logout
-from .forms import RegistrationForm,LoginForm,HallSearchForm, BookingForm ,ReviewForm, PaymentForm,HallForm,OwnerBlockedDateForm,BusinessProfileForm, HallImageForm, ReportIssueForm,EventPackage, AdditionalService
 from datetime import timedelta,datetime, time
 from django.utils import timezone
 from django.contrib import messages
@@ -9,14 +8,26 @@ from django.views.decorators.http import require_POST
 from django.db.models import Q
 from decimal import Decimal
 from .models import Hall,UserProfile,HallReview, Booking,HallBlockedDate, Payment,HallImage,ReportedIssue,AdditionalService
+from .forms import RegistrationForm, LoginForm, HallSearchForm, BookingForm, ReviewForm, PaymentForm, HallForm, OwnerBlockedDateForm, BusinessProfileForm, HallImageForm, ReportIssueForm
 
 
 def home(request):
     halls = Hall.objects.filter(approval_status="Approved")
-    services = AdditionalService.objects.filter(is_active=True).order_by("name")
+    services = AdditionalService.objects.filter(is_available=True).order_by("name")
     return render(request, "core/home.html", { "halls": halls,"services": services })
 
 
+def services(request):
+    available_services = AdditionalService.objects.filter( is_available=True).order_by("name")
+    return render(request, "core/services.html", {"services": available_services})
+
+
+def about(request):
+    return render(request, "core/about.html")
+
+    
+def about(request):
+    return render(request, "core/about.html")
 
 def owner_dashboard(request):
     if not request.user.is_authenticated:

@@ -1,13 +1,62 @@
-
 {% extends "core/base.html" %}
+
+{% block title %}Edit Business Profile | Lama | لمة{% endblock %}
+
 {% block content %}
-<div class="container mt-5">
-    <h2>Edit Business Profile</h2>
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-primary" type="submit">Save Profile</button>
-        <a href="{% url 'owner_dashboard' %}" class="btn btn-secondary">Cancel</a>
-    </form>
-</div>
+  <section class="lama-page-header">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="mb-3">
+        <div class="lama-meta-line">
+          <a href="{% url 'owner_dashboard' %}" class="text-brown-lama">Owner Dashboard</a>
+          <span class="lama-meta-sep" aria-hidden="true">/</span>
+          <span class="text-dark-lama fw-semibold">Edit Business Profile</span>
+        </div>
+      </nav>
+      <span class="lama-eyebrow mb-1">Owner Account</span>
+      <h1 class="mb-1">Edit Business Profile</h1>
+      <p class="text-muted-lama desc-max-md mb-0">
+        Keep your business name, contact phone number, and primary area in Bahrain up to date.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+          <div class="lama-card p-4 p-md-5">
+            <form method="POST" class="lama-django-form" data-loading-text="Saving Profile...">
+              {% csrf_token %}
+
+              {% if form.non_field_errors %}
+                <div class="alert lama-alert lama-alert-danger mb-4 small" role="alert">
+                  {{ form.non_field_errors }}
+                </div>
+              {% endif %}
+
+              {% for field in form %}
+                <div class="mb-4">
+                  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.help_text %}
+                    <div class="helptext">{{ field.help_text }}</div>
+                  {% endif %}
+                  {{ field.errors }}
+                </div>
+              {% endfor %}
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+                <a href="{% url 'owner_dashboard' %}" class="btn btn-lama-outline">
+                  Cancel
+                </a>
+                <button type="submit" class="btn btn-lama-dark px-4">
+                  <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Save Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 {% endblock %}

@@ -28,7 +28,206 @@
     <h2>Location</h2>
     <p>{{ hall.location.address }}</p>
 
-    <hr>
+    <hr>{% extends "core/base.html" %}
+
+{% block title %}{{ hall.name }} | Lama | لمة{% endblock %}
+
+{% block content %}
+  <!-- Venue Header Banner -->
+  <section class="lama-page-header">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="mb-3">
+        <div class="lama-meta-line">
+          <a href="{% url 'home' %}" class="text-brown-lama">Home</a>
+          <span class="lama-meta-sep" aria-hidden="true">/</span>
+          <a href="{% url 'hall_search' %}" class="text-brown-lama">Explore Halls</a>
+          <span class="lama-meta-sep" aria-hidden="true">/</span>
+          <span class="text-dark-lama fw-semibold">{{ hall.name }}</span>
+        </div>
+      </nav>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="lama-eyebrow mb-1">{{ hall.area }} &middot; Kingdom of Bahrain</span>
+          <h1 class="mb-2">{{ hall.name }}</h1>
+          <div class="lama-meta-line">
+            <span class="lama-num">
+              <i class="fa-solid fa-users me-1 text-brown-lama" aria-hidden="true"></i>Up to {{ hall.max_capacity }} guests
+            </span>
+            <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+            <span class="lama-num">
+              <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }} / 5 rating
+            </span>
+            <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+            <span class="lama-num">
+              {{ reviews|length }} verified review{{ reviews|length|pluralize }}
+            </span>
+          </div>
+        </div>
+        <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+          <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Hall Search
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Detail Content + Sticky Booking Panel -->
+  <section class="py-5">
+    <div class="container">
+      <div class="row g-4 align-items-start">
+        <!-- Left Column: Venue Details & Reviews -->
+        <div class="col-lg-8 d-grid gap-4">
+          <!-- Suitable Event Types -->
+          <div class="lama-card p-4">
+            <span class="lama-eyebrow mb-1">Occasions</span>
+            <h2 class="h4 mb-3">Supported Event Types</h2>
+            {% if hall.event_types %}
+              <div class="d-flex flex-wrap gap-2">
+                {% for event_type in hall.event_types %}
+                  <span class="lama-status lama-status-accent">{{ event_type }}</span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="small text-muted-lama mb-0">Event types are not specified for this hall.</p>
+            {% endif %}
+          </div>
+
+          <!-- Facilities -->
+          <div class="lama-card p-4">
+            <span class="lama-eyebrow mb-1">Amenities</span>
+            <h2 class="h4 mb-3">Facilities Included</h2>
+            {% if hall.facilities %}
+              <div class="lama-facility-grid">
+                {% for facility in hall.facilities %}
+                  <div class="lama-facility-item">
+                    <i class="fa-solid fa-check text-brown-lama" aria-hidden="true"></i>
+                    <span>{{ facility }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="small text-muted-lama mb-0">No facilities listed yet.</p>
+            {% endif %}
+          </div>
+
+          <!-- Location -->
+          <div class="lama-card p-4">
+            <span class="lama-eyebrow mb-1">Venue Address</span>
+            <h2 class="h4 mb-3">Location</h2>
+            <div class="d-flex align-items-start gap-3">
+              <div class="lama-contact-icon">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              </div>
+              <div>
+                <div class="fw-semibold text-dark-lama mb-1">{{ hall.area }}, Kingdom of Bahrain</div>
+                <p class="small text-muted-lama mb-0">
+                  {{ hall.location.address|default:"Exact venue address provided upon booking confirmation." }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Reviews -->
+          <div class="lama-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+              <div>
+                <span class="lama-eyebrow mb-1">Verified Feedback</span>
+                <h2 class="h4 mb-0">Customer Reviews ({{ reviews|length }})</h2>
+              </div>
+              {% if user.is_authenticated %}
+                <a href="{% url 'submit_review' hall.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                  <i class="fa-regular fa-pen-to-square me-1" aria-hidden="true"></i>Write a Review
+                </a>
+              {% endif %}
+            </div>
+
+            {% if reviews %}
+              <div class="d-grid gap-3">
+                {% for review in reviews %}
+                  <article class="p-3 rounded-3 bg-cream border">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                      <div class="fw-semibold text-dark-lama">
+                        <i class="fa-solid fa-circle-user me-1 text-brown-lama" aria-hidden="true"></i>{{ review.customer_name }}
+                      </div>
+                      <div class="lama-meta-line">
+                        <span class="fw-semibold text-dark-lama lama-num">
+                          <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ review.rating }} / 5
+                        </span>
+                        <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+                        <span>{{ review.created_at|date:"d M Y" }}</span>
+                      </div>
+                    </div>
+                    <p class="small text-muted-lama mb-0">{{ review.comment }}</p>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="lama-empty-state">
+                <div class="lama-empty-icon">
+                  <i class="fa-regular fa-star" aria-hidden="true"></i>
+                </div>
+                <h3 class="h6 mb-1">No reviews yet</h3>
+                <p class="small text-muted-lama mb-0">
+                  No reviews are available for this hall yet.
+                </p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Booking Summary Card -->
+        <aside class="col-lg-4">
+          <div class="lama-card lama-summary-panel overflow-hidden">
+            <div class="lama-hall-banner lama-hall-banner-dark">
+              <div class="small text-uppercase mb-1" style="letter-spacing: 0.08em; color: #DFCBB5;">Daily Rental Rate</div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="h2 text-white mb-0 lama-num">{{ hall.price }}</span>
+                <span class="small" style="color: #E8DFD3;">BHD / day</span>
+              </div>
+            </div>
+
+            <div class="p-4">
+              <div class="d-grid gap-2 small mb-4">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                  <span class="text-muted-lama">Area</span>
+                  <strong class="text-dark-lama">{{ hall.area }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                  <span class="text-muted-lama">Maximum Capacity</span>
+                  <strong class="text-dark-lama lama-num">{{ hall.max_capacity }} guests</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                  <span class="text-muted-lama">Average Rating</span>
+                  <strong class="text-dark-lama lama-num">
+                    <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }} / 5
+                  </strong>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <a href="{% url 'create_booking' hall.pk %}" class="btn btn-lama-dark w-100">
+                  <i class="fa-solid fa-calendar-plus me-1" aria-hidden="true"></i>Book This Hall
+                </a>
+                <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline w-100">
+                  Compare Other Halls
+                </a>
+              </div>
+
+              {% if user.is_authenticated %}
+                <div class="text-center mt-3 pt-3 border-top">
+                  <a href="{% url 'report_issue' %}" class="small text-muted-lama">
+                    <i class="fa-solid fa-flag me-1" aria-hidden="true"></i>Report an issue with this listing
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
 
     <h2>Customer Reviews</h2>
 {% if user.is_authenticated %}

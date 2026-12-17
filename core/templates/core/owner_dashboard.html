@@ -1,225 +1,359 @@
-
 {% extends "core/base.html" %}
 
+{% block title %}Hall Owner Dashboard | Lama | لمة{% endblock %}
+
 {% block content %}
-<div class="container mt-5">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
+  <!-- Dashboard Header -->
+  <section class="lama-page-header">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
-            <h2>Hall Owner Dashboard</h2>
-            <p class="text-muted">Welcome, {{ request.user.username }}!</p>
+          <span class="lama-eyebrow mb-1">Owner Portal</span>
+          <h1 class="mb-1">Hall Owner Dashboard</h1>
+          <p class="text-muted-lama mb-0">
+            Welcome back, <strong class="text-dark-lama">{{ request.user.username }}</strong>. Manage your event halls, bookings, payments, and blocked dates.
+          </p>
         </div>
-        <a href="{% url 'add_hall' %}" class="btn btn-primary">
-            Add New Hall
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'edit_business_profile' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+            <i class="fa-solid fa-briefcase me-1" aria-hidden="true"></i>Business Profile
+          </a>
+          <a href="{% url 'add_hall' %}" class="btn btn-sm btn-lama-dark text-nowrap">
+            <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add New Hall
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Section Jump Links -->
+      <nav aria-label="Dashboard sections" class="d-flex flex-wrap gap-2 small">
+        <a href="#owner-halls" class="lama-subnav-link text-nowrap">My Halls</a>
+        <a href="#owner-bookings" class="lama-subnav-link text-nowrap">Bookings</a>
+        <a href="#owner-payments" class="lama-subnav-link text-nowrap">Payment History</a>
+        <a href="#owner-availability" class="lama-subnav-link text-nowrap">Availability</a>
+        <a href="#owner-profile" class="lama-subnav-link text-nowrap">Business Profile</a>
+      </nav>
     </div>
+  </section>
 
-    {% for message in messages %}
-        <div class="alert alert-info">{{ message }}</div>
-    {% endfor %}
+  <section class="py-5">
+    <div class="container d-grid gap-5">
+      <!-- KPI Overview Grid -->
+      <div class="row g-3">
+        <div class="col-6 col-lg">
+          <div class="lama-kpi-card">
+            <div class="lama-kpi-label">Total Halls</div>
+            <div class="lama-kpi-value">{{ total_halls }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg">
+          <div class="lama-kpi-card">
+            <div class="lama-kpi-label">Approved Halls</div>
+            <div class="lama-kpi-value">{{ approved_halls }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg">
+          <div class="lama-kpi-card">
+            <div class="lama-kpi-label">Pending Approval</div>
+            <div class="lama-kpi-value">{{ pending_halls }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg">
+          <div class="lama-kpi-card">
+            <div class="lama-kpi-label">Total Bookings</div>
+            <div class="lama-kpi-value">{{ total_bookings }}</div>
+          </div>
+        </div>
+        <div class="col-12 col-lg">
+          <div class="lama-kpi-card">
+            <div class="lama-kpi-label">Upcoming Bookings</div>
+            <div class="lama-kpi-value">{{ upcoming_bookings }}</div>
+          </div>
+        </div>
+      </div>
 
-    <!-- Dashboard statistics -->
-    <div class="row g-3 mb-5">
-        <div class="col-md-4">
-            <div class="card p-3">
-                <h6>Total Halls</h6>
-                <h3>{{ total_halls }}</h3>
-            </div>
+      <!-- My Halls Section -->
+      <section id="owner-halls">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+          <div>
+            <span class="lama-eyebrow mb-1">Venue Portfolio</span>
+            <h2 class="h3 mb-0">My Halls</h2>
+          </div>
+          <a href="{% url 'add_hall' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+            <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add Hall
+          </a>
         </div>
-        <div class="col-md-4">
-            <div class="card p-3">
-                <h6>Pending Halls</h6>
-                <h3>{{ pending_halls }}</h3>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-3">
-                <h6>Approved Halls</h6>
-                <h3>{{ approved_halls }}</h3>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card p-3">
-                <h6>Total Bookings</h6>
-                <h3>{{ total_bookings }}</h3>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card p-3">
-                <h6>Upcoming Bookings</h6>
-                <h3>{{ upcoming_bookings }}</h3>
-            </div>
-        </div>
-    </div>
 
-    <!-- My halls -->
-    <h4>My Halls</h4>
-    {% if halls %}
-        <div class="row">
+        {% if halls %}
+          <div class="row g-4">
             {% for hall in halls %}
-                <div class="col-md-6 col-lg-4 mb-3">
-                    <div class="card p-3 h-100">
-                        <h5>{{ hall.name }}</h5>
-                        <p class="mb-1">Area: {{ hall.area }}</p>
-                        <p class="mb-1">Price: {{ hall.price }} BHD</p>
-                        <p class="mb-1">Capacity: {{ hall.max_capacity }}</p>
-                        <p>Status: <strong>{{ hall.approval_status }}</strong></p>
-
-                        <div class="mt-auto">
-                            <a href="{% url 'edit_hall' hall.pk %}"
-                               class="btn btn-outline-primary btn-sm">
-                                Edit Hall
-                            </a>
-                            <a href="{% url 'manage_hall_gallery' hall.pk %}"
-                               class="btn btn-outline-secondary btn-sm">
-                                Manage Gallery
-                            </a>
-                        </div>
+              <div class="col-md-6 col-lg-4">
+                <article class="lama-card h-100 d-flex flex-column">
+                  <div class="lama-hall-banner">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <span class="small fw-semibold text-brown-lama">{{ hall.area }}</span>
+                      <span class="lama-status {% if hall.approval_status == 'Approved' %}lama-status-confirmed{% elif hall.approval_status == 'Rejected' %}lama-status-cancelled{% else %}lama-status-pending{% endif %}">
+                        {{ hall.approval_status }}
+                      </span>
                     </div>
-                </div>
+                    <h3 class="h5 mb-0 text-dark-lama">{{ hall.name }}</h3>
+                  </div>
+
+                  <div class="p-4 d-flex flex-column flex-grow-1">
+                    <div class="d-grid gap-2 small mb-4">
+                      <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted-lama">Daily Rate</span>
+                        <strong class="text-dark-lama lama-num">{{ hall.price }} BHD</strong>
+                      </div>
+                      <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted-lama">Max Capacity</span>
+                        <strong class="text-dark-lama lama-num">{{ hall.max_capacity }} guests</strong>
+                      </div>
+                    </div>
+
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                      <a href="{% url 'edit_hall' hall.pk %}" class="btn btn-sm btn-lama-dark flex-grow-1 text-nowrap">
+                        <i class="fa-regular fa-pen-to-square me-1" aria-hidden="true"></i>Edit Hall
+                      </a>
+                      <a href="{% url 'manage_hall_gallery' hall.pk %}" class="btn btn-sm btn-lama-outline flex-grow-1 text-nowrap">
+                        <i class="fa-regular fa-images me-1" aria-hidden="true"></i>Manage Gallery
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
             {% endfor %}
+          </div>
+        {% else %}
+          <div class="lama-empty-state">
+            <div class="lama-empty-icon">
+              <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+            </div>
+            <h3 class="h6 mb-1">You have not added any halls yet</h3>
+            <p class="small text-muted-lama mb-3">Publish your first Bahrain event hall for administrator approval.</p>
+            <a href="{% url 'add_hall' %}" class="btn btn-sm btn-lama-dark">Add New Hall</a>
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Bookings Table Section -->
+      <section id="owner-bookings">
+        <div class="mb-3">
+          <span class="lama-eyebrow mb-1">Reservations</span>
+          <h2 class="h3 mb-0">My Bookings</h2>
         </div>
-    {% else %}
-        <p>You have not added any halls yet.</p>
-    {% endif %}
 
-    <hr class="my-5">
-
-    <!-- Bookings -->
-    <h4>My Bookings</h4>
-    {% if bookings %}
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+        <div class="lama-card overflow-hidden">
+          {% if bookings %}
+            <div class="table-responsive">
+              <table class="table mb-0">
                 <thead>
-                    <tr>
-                        <th>Booking Code</th>
-                        <th>Customer</th>
-                        <th>Event</th>
-                        <th>Date</th>
-                        <th>Days</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                        <th>Payment</th>
-                    </tr>
+                  <tr>
+                    <th>Booking Code</th>
+                    <th>Customer</th>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Days</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                  </tr>
                 </thead>
-                <tbody>
-                    {% for booking in bookings %}
-                        <tr>
-                            <td>{{ booking.booking_code }}</td>
-                            <td>{{ booking.customer_name }}</td>
-                            <td>{{ booking.event_type }}</td>
-                            <td>{{ booking.event_date|date:"d M Y" }}</td>
-                            <td>{{ booking.num_days }}</td>
-                            <td>{{ booking.total_price }} BHD</td>
-                            <td>{{ booking.status }}</td>
-                            <td>{{ booking.payment_status }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p>No bookings have been made for your halls yet.</p>
-    {% endif %}
-
-    <hr class="my-5">
-
-    <!-- Payment history -->
-    <h4>Payment History</h4>
-    {% if payments %}
-        <div class="table-responsive">
-            <table class="table table-bordered">
-                <thead>
+                <tbody class="small">
+                  {% for booking in bookings %}
                     <tr>
-                        <th>Booking Reference</th>
-                        <th>Payer</th>
-                        <th>Amount</th>
-                        <th>Method</th>
-                        <th>Status</th>
-                        <th>Date</th>
+                      <td class="fw-semibold text-dark-lama">{{ booking.booking_code }}</td>
+                      <td>{{ booking.customer_name }}</td>
+                      <td>{{ booking.event_type }}</td>
+                      <td>{{ booking.event_date|date:"d M Y" }}</td>
+                      <td>{{ booking.num_days }}</td>
+                      <td class="fw-semibold text-dark-lama">{{ booking.total_price }} BHD</td>
+                      <td>
+                        <span class="lama-status {% if booking.status == 'Confirmed' or booking.status == 'Completed' %}lama-status-confirmed{% elif booking.status == 'Cancelled' %}lama-status-cancelled{% else %}lama-status-pending{% endif %}">
+                          {{ booking.status }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="lama-status {% if booking.payment_status == 'Paid' %}lama-status-confirmed{% else %}lama-status-accent{% endif %}">
+                          {{ booking.payment_status }}
+                        </span>
+                      </td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for payment in payments %}
-                        <tr>
-                            <td>{{ payment.booking_reference }}</td>
-                            <td>{{ payment.payer_name }}</td>
-                            <td>{{ payment.amount }} BHD</td>
-                            <td>{{ payment.payment_method }}</td>
-                            <td>{{ payment.payment_status }}</td>
-                            <td>{{ payment.payment_date|date:"d M Y" }}</td>
-                        </tr>
-                    {% endfor %}
+                  {% endfor %}
                 </tbody>
-            </table>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center small text-muted-lama">
+              No bookings have been made for your halls yet.
+            </div>
+          {% endif %}
         </div>
-    {% else %}
-        <p>No payment records yet.</p>
-    {% endif %}
+      </section>
 
-    <hr class="my-5">
+      <!-- Payment History Section -->
+      <section id="owner-payments">
+        <div class="mb-3">
+          <span class="lama-eyebrow mb-1">Transactions</span>
+          <h2 class="h3 mb-0">Payment History</h2>
+        </div>
 
-    <!-- Availability -->
-    <h4>Manage Hall Availability</h4>
-    <p class="text-muted">Block dates when your halls are unavailable.</p>
-
-    <form method="POST" action="{% url 'block_hall_date' %}">
-        {% csrf_token %}
-        {{ blocked_form.as_p }}
-        <button type="submit" class="btn btn-primary">
-            Block Date
-        </button>
-    </form>
-
-    <h5 class="mt-4">Existing Blocked Dates</h5>
-    {% if blocked_dates %}
-        <div class="table-responsive">
-            <table class="table table-bordered">
+        <div class="lama-card overflow-hidden">
+          {% if payments %}
+            <div class="table-responsive">
+              <table class="table mb-0">
                 <thead>
+                  <tr>
+                    <th>Booking Reference</th>
+                    <th>Payer</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  {% for payment in payments %}
                     <tr>
+                      <td class="fw-semibold text-dark-lama">{{ payment.booking_reference }}</td>
+                      <td>{{ payment.payer_name }}</td>
+                      <td class="fw-semibold text-dark-lama">{{ payment.amount }} BHD</td>
+                      <td>{{ payment.payment_method }}</td>
+                      <td>
+                        <span class="lama-status {% if payment.payment_status == 'Paid' %}lama-status-confirmed{% else %}lama-status-pending{% endif %}">
+                          {{ payment.payment_status }}
+                        </span>
+                      </td>
+                      <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center small text-muted-lama">
+              No payment records yet.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Manage Availability / Blocked Dates Section -->
+      <section id="owner-availability">
+        <div class="mb-3">
+          <span class="lama-eyebrow mb-1">Schedule Control</span>
+          <h2 class="h3 mb-1">Manage Hall Availability</h2>
+          <p class="small text-muted-lama mb-0">Block dates when your halls are unavailable for customer booking.</p>
+        </div>
+
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-5">
+            <div class="lama-card p-4">
+              <h3 class="h6 text-dark-lama mb-3">Block a New Date</h3>
+              <form method="POST" action="{% url 'block_hall_date' %}" class="lama-django-form" data-loading-text="Blocking Date...">
+                {% csrf_token %}
+
+                {% for field in blocked_form %}
+                  <div class="mb-3">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                  </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-lama-dark w-100">
+                  <i class="fa-solid fa-calendar-xmark me-1" aria-hidden="true"></i>Block Date
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="lama-card overflow-hidden">
+              <div class="p-3 px-4 bg-cream border-bottom">
+                <h3 class="h6 mb-0 text-dark-lama">Existing Blocked Dates</h3>
+              </div>
+
+              {% if blocked_dates %}
+                <div class="table-responsive">
+                  <table class="table mb-0">
+                    <thead>
+                      <tr>
                         <th>Hall ID</th>
                         <th>Date</th>
                         <th>Reason</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for blocked in blocked_dates %}
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="small">
+                      {% for blocked in blocked_dates %}
                         <tr>
-                            <td>{{ blocked.hall_id }}</td>
-                            <td>{{ blocked.blocked_date|date:"d M Y" }}</td>
-                            <td>{{ blocked.reason }}</td>
-                            <td>
-                                <form method="POST"
-                                      action="{% url 'remove_blocked_date' blocked.pk %}">
-                                    {% csrf_token %}
-                                    <button type="submit"
-                                            class="btn btn-danger btn-sm">
-                                        Remove
-                                    </button>
-                                </form>
-                            </td>
+                          <td class="text-muted-lama">{{ blocked.hall_id }}</td>
+                          <td class="fw-semibold text-dark-lama">{{ blocked.blocked_date|date:"d M Y" }}</td>
+                          <td>{{ blocked.reason }}</td>
+                          <td class="text-end">
+                            <form method="POST"
+                                  action="{% url 'remove_blocked_date' blocked.pk %}"
+                                  data-confirm-form
+                                  data-confirm-title="Remove Blocked Date"
+                                  data-confirm-message="Re-open {{ blocked.blocked_date|date:'d M Y' }} for customer bookings?"
+                                  data-confirm-btn="Remove Block"
+                                  class="d-inline m-0">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-sm btn-lama-danger-outline text-nowrap">
+                                Remove
+                              </button>
+                            </form>
+                          </td>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <div class="p-4 text-center small text-muted-lama">
+                  No blocked dates yet.
+                </div>
+              {% endif %}
+            </div>
+          </div>
         </div>
-    {% else %}
-        <p>No blocked dates yet.</p>
-    {% endif %}
+      </section>
 
-    <hr class="my-5">
+      <!-- Business Profile Section -->
+      <section id="owner-profile">
+        <div class="lama-personal-section">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+              <span class="lama-eyebrow mb-1">Owner Details</span>
+              <h2 class="h3 mb-0">Business Profile</h2>
+            </div>
+            <a href="{% url 'edit_business_profile' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+              <i class="fa-regular fa-pen-to-square me-1" aria-hidden="true"></i>Edit Business Profile
+            </a>
+          </div>
 
-    <!-- Business profile -->
-    <h4>Business Profile</h4>
-    <p><strong>Business Name:</strong> {{ profile.business_name|default:"Not provided" }}</p>
-    <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
-    <p><strong>Primary Area:</strong> {{ profile.primary_area|default:"Not provided" }}</p>
-
-    <a href="{% url 'edit_business_profile' %}"
-       class="btn btn-outline-primary">
-        Edit Business Profile
-    </a>
-
-</div>
+          <div class="row g-3 small">
+            <div class="col-md-4">
+              <div class="p-3 rounded-3 bg-cream border h-100">
+                <div class="text-muted-lama mb-1">Business Name</div>
+                <div class="fw-semibold text-dark-lama">{{ profile.business_name|default:"Not provided" }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded-3 bg-cream border h-100">
+                <div class="text-muted-lama mb-1">Contact Phone</div>
+                <div class="fw-semibold text-dark-lama lama-num">{{ profile.phone|default:"Not provided" }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded-3 bg-cream border h-100">
+                <div class="text-muted-lama mb-1">Primary Area</div>
+                <div class="fw-semibold text-dark-lama">{{ profile.primary_area|default:"Not provided" }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
 {% endblock %}

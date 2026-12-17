@@ -44,3 +44,143 @@
     </a>
 </div>
 {% endblock %}
+{% extends "core/base.html" %}
+
+{% block title %}Gallery: {{ hall.name }} | Lama | لمة{% endblock %}
+
+{% block content %}
+  <section class="lama-page-header">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="mb-3">
+        <div class="lama-meta-line">
+          <a href="{% url 'owner_dashboard' %}" class="text-brown-lama">Owner Dashboard</a>
+          <span class="lama-meta-sep" aria-hidden="true">/</span>
+          <span class="text-dark-lama fw-semibold">Gallery: {{ hall.name }}</span>
+        </div>
+      </nav>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="lama-eyebrow mb-1">Venue Media</span>
+          <h1 class="mb-1">Gallery: {{ hall.name }}</h1>
+          <p class="text-muted-lama mb-0">
+            Upload photos of your venue (under 5 MB each) and choose your primary showcase image.
+          </p>
+        </div>
+        <a href="{% url 'owner_dashboard' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+          <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container d-grid gap-5">
+      <!-- Upload Form Card -->
+      <div class="lama-card p-4 p-md-5">
+        <span class="lama-eyebrow mb-1">Add Photo</span>
+        <h2 class="h4 mb-3">Upload New Hall Image</h2>
+
+        <form method="POST" enctype="multipart/form-data" id="lama-gallery-upload-form" class="lama-django-form" data-loading-text="Uploading Image...">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert lama-alert lama-alert-danger mb-3 small" role="alert">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+              {{ form.image }}
+              {{ form.image.errors }}
+            </div>
+            <div class="col-md-5">
+              <label for="{{ form.alt_text.id_for_label }}">{{ form.alt_text.label }}</label>
+              {{ form.alt_text }}
+              {{ form.alt_text.errors }}
+            </div>
+            <div class="col-md-2">
+              <div class="d-flex align-items-center gap-2 pb-2">
+                {{ form.is_primary }}
+                <label for="{{ form.is_primary.id_for_label }}" class="mb-0 fw-semibold small text-brown-lama">
+                  {{ form.is_primary.label }}
+                </label>
+              </div>
+              {{ form.is_primary.errors }}
+            </div>
+          </div>
+
+          <!-- Instant Local Preview (Wired in scripts.js) -->
+          <div id="lama-gallery-preview" class="mt-3 d-none"></div>
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-lama-dark">
+              <i class="fa-solid fa-cloud-arrow-up me-1" aria-hidden="true"></i>Upload Image
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Gallery Grid -->
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <span class="lama-eyebrow mb-1">Uploaded Photos</span>
+            <h2 class="h4 mb-0">Current Gallery ({{ images|length }})</h2>
+          </div>
+        </div>
+
+        {% if images %}
+          <div class="row g-4">
+            {% for image in images %}
+              <div class="col-md-6 col-lg-4">
+                <article class="lama-card h-100 d-flex flex-column overflow-hidden">
+                  <div class="lama-img-wrap">
+                    <img src="/media/{{ image.image_path }}"
+                         alt="{{ image.alt_text }}"
+                         class="lama-card-photo">
+                  </div>
+
+                  <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <p class="small text-dark-lama fw-medium mb-0">{{ image.alt_text }}</p>
+                      {% if image.is_primary %}
+                        <span class="lama-status lama-status-confirmed">Primary</span>
+                      {% endif %}
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top">
+                      <form method="POST"
+                            action="{% url 'delete_hall_image' image.pk %}"
+                            data-confirm-form
+                            data-confirm-title="Delete Image"
+                            data-confirm-message="Are you sure you want to permanently delete this photo from {{ hall.name }}?"
+                            data-confirm-btn="Delete Photo"
+                            class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-lama-danger-outline w-100">
+                          <i class="fa-regular fa-trash-can me-1" aria-hidden="true"></i>Delete Image
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="lama-empty-state">
+            <div class="lama-empty-icon">
+              <i class="fa-regular fa-images" aria-hidden="true"></i>
+            </div>
+            <h3 class="h6 mb-1">No images uploaded yet</h3>
+            <p class="small text-muted-lama mb-0">
+              Use the upload form above to add high-quality photographs of {{ hall.name }}.
+            </p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,14 +1,80 @@
-
 {% extends "core/base.html" %}
-{% block content %}
-<div class="container mt-5">
-    <h2>Edit {{ hall.name }}</h2>
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-primary" type="submit">Save Changes</button>
-        <a href="{% url 'owner_dashboard' %}" class="btn btn-secondary">Cancel</a>
-    </form>
-</div>
-{% endblock %}
 
+{% block title %}Edit {{ hall.name }} | Lama | لمة{% endblock %}
+
+{% block content %}
+  <section class="lama-page-header">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="mb-3">
+        <div class="lama-meta-line">
+          <a href="{% url 'owner_dashboard' %}" class="text-brown-lama">Owner Dashboard</a>
+          <span class="lama-meta-sep" aria-hidden="true">/</span>
+          <span class="text-dark-lama fw-semibold">Edit {{ hall.name }}</span>
+        </div>
+      </nav>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="lama-eyebrow mb-1">Update Listing</span>
+          <h1 class="mb-1">Edit {{ hall.name }}</h1>
+          <p class="text-muted-lama mb-0">
+            Update venue information, pricing, event types, facilities, or address details.
+          </p>
+        </div>
+        <a href="{% url 'manage_hall_gallery' hall.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
+          <i class="fa-regular fa-images me-1" aria-hidden="true"></i>Manage Gallery
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="alert lama-alert lama-alert-warning d-flex align-items-start gap-2 mb-4" role="note">
+            <span class="lama-alert-icon" aria-hidden="true">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </span>
+            <div class="small">
+              Saving changes to your hall details will set its status back to <strong>Pending</strong> so an administrator can review the updated listing.
+            </div>
+          </div>
+
+          <div class="lama-card p-4 p-md-5">
+            <form method="POST" class="lama-django-form" data-loading-text="Saving Changes...">
+              {% csrf_token %}
+
+              {% if form.non_field_errors %}
+                <div class="alert lama-alert lama-alert-danger mb-4 small" role="alert">
+                  {{ form.non_field_errors }}
+                </div>
+              {% endif %}
+
+              <div class="row g-3">
+                {% for field in form %}
+                  <div class="{% if field.name == 'price' or field.name == 'max_capacity' or field.name == 'name' or field.name == 'area' %}col-md-6{% else %}col-12{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                      <div class="helptext">{{ field.help_text }}</div>
+                    {% endif %}
+                    {{ field.errors }}
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+                <a href="{% url 'owner_dashboard' %}" class="btn btn-lama-outline">
+                  Cancel
+                </a>
+                <button type="submit" class="btn btn-lama-dark px-4">
+                  <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

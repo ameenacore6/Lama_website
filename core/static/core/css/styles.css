@@ -1894,3 +1894,323 @@ button[aria-expanded="true"] .lama-chevron-toggle {
     box-shadow: none;
   }
 }
+
+/* ==========================================================================
+   Lama Django Template Enhancements (Additive — Preserves Existing System)
+   ========================================================================== */
+
+/* Style default Django form widgets cleanly without editing forms.py */
+.lama-django-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]),
+.lama-django-form select,
+.lama-django-form textarea {
+  display: block;
+  width: 100%;
+  background-color: var(--white);
+  border: 1px solid var(--soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 0.62rem 0.9rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  font-family: var(--font);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lama-django-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):focus,
+.lama-django-form select:focus,
+.lama-django-form textarea:focus {
+  outline: none;
+  border-color: var(--brown);
+  box-shadow: 0 0 0 3px rgba(81, 75, 69, 0.14);
+}
+
+.lama-django-form textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.lama-django-form input[type="checkbox"] {
+  width: 1.08rem;
+  height: 1.08rem;
+  accent-color: var(--dark);
+  cursor: pointer;
+}
+
+.lama-django-form input[type="file"] {
+  padding: 0.5rem 0.75rem;
+  background-color: var(--bg);
+}
+
+.lama-django-form label {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-bottom: 0.4rem;
+}
+
+.lama-django-form .helptext,
+.lama-django-form ul.helptext {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  padding-left: 1rem;
+}
+
+.lama-django-form .errorlist {
+  list-style: none;
+  padding: 0.5rem 0.75rem;
+  margin: 0.45rem 0 0;
+  background-color: #FBF1F0;
+  border: 1px solid #E2BEBC;
+  border-radius: 8px;
+  color: #6E2623;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* Django CheckboxSelectMultiple (Additional Services on Booking Page) */
+.lama-checkbox-list > div,
+.lama-checkbox-list > ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .lama-checkbox-list > div,
+  .lama-checkbox-list > ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lama-checkbox-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.78rem 0.95rem;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.lama-checkbox-list label:hover {
+  border-color: var(--accent);
+  background-color: var(--white);
+}
+
+.lama-checkbox-list label:has(input:checked) {
+  background-color: var(--white);
+  border-color: var(--dark);
+  box-shadow: 0 4px 12px rgba(37, 37, 37, 0.06);
+}
+
+/* Warm Architectural Editorial Hero (No external image dependency) */
+.lama-hero-editorial {
+  position: relative;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  padding-top: 130px;
+  padding-bottom: 108px;
+  background:
+    radial-gradient(circle at 82% 24%, rgba(161, 143, 123, 0.28) 0%, rgba(161, 143, 123, 0) 48%),
+    radial-gradient(circle at 14% 80%, rgba(232, 223, 211, 0.14) 0%, rgba(232, 223, 211, 0) 45%),
+    linear-gradient(135deg, #252525 0%, #3A342F 54%, #514B45 100%);
+  overflow: hidden;
+}
+
+.lama-hero-editorial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(247, 243, 237, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.lama-hero-arch-card {
+  position: relative;
+  background: linear-gradient(165deg, rgba(247, 243, 237, 0.12) 0%, rgba(247, 243, 237, 0.04) 100%);
+  border: 1px solid rgba(232, 223, 211, 0.24);
+  border-radius: 180px 180px 22px 22px;
+  padding: 2.5rem 2rem 2rem;
+  color: var(--bg);
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 991.98px) {
+  .lama-hero-editorial {
+    min-height: auto;
+    padding-top: 112px;
+    padding-bottom: 84px;
+  }
+}
+
+/* Editorial Venue Card Header Band (when no uploaded cover photo is in view context) */
+.lama-hall-banner {
+  position: relative;
+  padding: 1.45rem 1.45rem 1.25rem;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(161, 143, 123, 0.22) 0%, transparent 55%),
+    linear-gradient(145deg, #EFE8DE 0%, #E5DBCE 100%);
+  border-bottom: 1px solid var(--border);
+  border-top-left-radius: calc(var(--radius) - 1px);
+  border-top-right-radius: calc(var(--radius) - 1px);
+}
+
+.lama-hall-banner-dark {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(161, 143, 123, 0.34) 0%, transparent 55%),
+    linear-gradient(135deg, #2B2825 0%, #4A433D 100%);
+  color: var(--bg);
+  border-bottom-color: rgba(232, 223, 211, 0.16);
+}
+
+.lama-price-tag {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3-Step Booking Progress Indicator */
+.lama-stepper-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  position: relative;
+}
+
+@media (max-width: 575.98px) {
+  .lama-stepper-3 .lama-step:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* Dashboard KPI Cards */
+.lama-kpi-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+
+.lama-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.lama-kpi-value {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cohesive Warm-Editorial Action Buttons */
+.btn-lama-danger-outline {
+  background-color: transparent;
+  color: #7B2E2B;
+  border: 1px solid #DFC0BE;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1.05rem;
+  font-weight: 600;
+  font-size: 0.86rem;
+  transition: var(--transition);
+}
+
+.btn-lama-danger-outline:hover {
+  background-color: #7B2E2B;
+  border-color: #7B2E2B;
+  color: var(--white);
+}
+
+.btn-lama-approve {
+  background-color: #214B35;
+  color: var(--white);
+  border: 1px solid #214B35;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+  font-size: 0.86rem;
+  transition: var(--transition);
+}
+
+.btn-lama-approve:hover {
+  background-color: #1A3C2A;
+  border-color: #1A3C2A;
+  color: var(--white);
+}
+
+/* Warm Editorial Auth Split Panel (No missing static image) */
+.lama-auth-panel {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(161, 143, 123, 0.32) 0%, transparent 52%),
+    linear-gradient(155deg, #252525 0%, #3E3833 58%, #514B45 100%);
+  color: var(--bg);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+}
+
+.lama-auth-panel h2 {
+  color: var(--white);
+}
+
+/* Subtle Page Header Band */
+.lama-page-header {
+  background-color: var(--beige);
+  border-bottom: 1px solid var(--border);
+  padding-top: 2.5rem;
+  padding-bottom: 2.25rem;
+}
+
+/* Password toggle wrapper */
+.lama-pw-wrap {
+  position: relative;
+}
+
+.lama-pw-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lama-pw-toggle-btn:hover {
+  color: var(--dark);
+  background-color: var(--beige);
+}
+

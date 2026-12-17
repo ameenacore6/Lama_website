@@ -1,0 +1,118 @@
+{% extends "core/base.html" %}
+
+{% block title %}Event Services | Lama | لمة{% endblock %}
+
+{% block content %}
+  <!-- Introductory Hero Section -->
+  <section class="lama-hall-banner-dark py-5">
+    <div class="container py-3 py-md-4">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="lama-hero-eyebrow mb-2">Hospitality &amp; Event Extras</span>
+          <h1 class="display-6 text-white mb-3">Event Services by Lama</h1>
+          <p class="mb-4 desc-max-md" style="color: #E7DDD0;">
+            Enhance your Bahrain event hall reservation with coordinated additional services.
+            Browse available extras below and select them directly while booking your hall.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
+              <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
+              <i class="fa-solid fa-house me-1" aria-hidden="true"></i>Back to Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Available Services Grid -->
+  <section class="lama-section">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <span class="lama-eyebrow mb-1">Available Extras</span>
+          <h2 class="mb-1">Optional Event Services</h2>
+          <p class="text-muted-lama desc-max-md mb-0">
+            Transparent BHD pricing for each service. Services already included in a chosen event package are never charged twice.
+          </p>
+        </div>
+        <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+          Choose a Hall to Book <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      {% if services %}
+        <div class="row g-4">
+          {% for service in services %}
+            <!-- Only display services that are currently available -->
+            {% if service.is_available %}
+              <div class="col-md-6 col-lg-4">
+                <article class="lama-card lama-card-hover h-100 d-flex flex-column">
+                  <div class="lama-hall-banner">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                      <span class="lama-status lama-status-accent">{{ service.category }}</span>
+                      <span class="fw-bold text-dark-lama lama-num">{{ service.price }} BHD</span>
+                    </div>
+                    <h3 class="h5 mb-0 text-dark-lama">{{ service.name }}</h3>
+                  </div>
+
+                  <div class="p-4 d-flex flex-column flex-grow-1">
+                    <p class="small text-muted-lama mb-4 flex-grow-1">
+                      {{ service.description }}
+                    </p>
+
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                      <span class="small text-muted-lama">Available during hall booking</span>
+                      <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                        Find a Hall
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="lama-empty-state">
+          <div class="lama-empty-icon">
+            <i class="fa-solid fa-concierge-bell" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5 mb-2">No services are currently listed</h3>
+          <p class="small text-muted-lama mb-4">
+            Available event services will appear here once added. You can still browse and book approved halls across Bahrain.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-dark">Explore Halls</a>
+            <a href="{% url 'home' %}" class="btn btn-sm btn-lama-outline">Return to Home</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Closing Navigation Banner -->
+  <section class="pb-5">
+    <div class="container">
+      <div class="lama-cta-band d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+        <div>
+          <span class="lama-hero-eyebrow mb-2">Plan Your Gathering</span>
+          <h2 class="mb-2">Ready to pair your venue with event services?</h2>
+          <p class="mb-0 desc-max-md">
+            Start by selecting an approved event hall in Bahrain, then customize your reservation with optional packages and services.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+          <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
+            Explore Halls
+          </a>
+          <a href="{% url 'home' %}" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
+            Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

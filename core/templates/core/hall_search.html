@@ -1,40 +1,149 @@
+{% extends "core/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find Halls | Lama</title>
-</head>
-<body>
+{% block title %}Explore Event Halls | Lama | لمة{% endblock %}
 
-    <h1>Find Your Event Hall</h1>
-    <p>Search and filter available event halls in Bahrain.</p>
+{% block content %}
+  <!-- Page Header Band -->
+  <section class="lama-page-header">
+    <div class="container">
+      <span class="lama-eyebrow mb-1">Venue Directory</span>
+      <h1 class="mb-2">Find Your Event Hall</h1>
+      <p class="text-muted-lama desc-max-md mb-0">
+        Search and filter approved event halls across Bahrain by name, area, occasion, budget, and guest capacity.
+      </p>
+    </div>
+  </section>
 
-    <form method="GET">
-        {{ form.as_p }}
-        <button type="submit">Search Halls</button>
-        <a href="{% url 'hall_search' %}">Clear Filters</a>
-    </form>
+  <!-- Search & Filter Bar -->
+  <section class="py-4">
+    <div class="container">
+      <div class="lama-card p-4">
+        <form method="GET" action="{% url 'hall_search' %}" class="lama-django-form">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6 col-lg-4">
+              <label for="{{ form.search.id_for_label }}">{{ form.search.label }}</label>
+              {{ form.search }}
+              {{ form.search.errors }}
+            </div>
+            <div class="col-md-6 col-lg-2">
+              <label for="{{ form.area.id_for_label }}">{{ form.area.label }}</label>
+              {{ form.area }}
+              {{ form.area.errors }}
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="{{ form.event_type.id_for_label }}">{{ form.event_type.label }}</label>
+              {{ form.event_type }}
+              {{ form.event_type.errors }}
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="{{ form.max_price.id_for_label }}">{{ form.max_price.label }}</label>
+              {{ form.max_price }}
+              {{ form.max_price.errors }}
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="{{ form.min_capacity.id_for_label }}">{{ form.min_capacity.label }}</label>
+              {{ form.min_capacity }}
+              {{ form.min_capacity.errors }}
+            </div>
+          </div>
 
-    <hr>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+            <div class="small text-muted-lama lama-num">
+              Showing <strong class="text-dark-lama">{{ halls|length }}</strong> approved hall{{ halls|length|pluralize }}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Clear Filters
+              </a>
+              <button type="submit" class="btn btn-sm btn-lama-dark text-nowrap">
+                <i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Search Halls
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
 
-    <h2>Available Halls</h2>
+  <!-- Available Halls Results Grid -->
+  <section class="pb-5 pt-2">
+    <div class="container">
+      {% if halls %}
+        <div class="row g-4">
+          {% for hall in halls %}
+            <div class="col-md-6 col-lg-4">
+              <article class="lama-card lama-card-hover h-100 d-flex flex-column">
+                <div class="lama-hall-banner">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="small fw-semibold text-brown-lama">
+                      <i class="fa-solid fa-location-dot me-1 opacity-75" aria-hidden="true"></i>{{ hall.area }}
+                    </span>
+                    <span class="small fw-semibold text-dark-lama lama-num">
+                      <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }}/5
+                    </span>
+                  </div>
+                  <h2 class="h5 mb-1">
+                    <a href="{% url 'hall_details' hall.pk %}" class="text-decoration-none text-dark-lama">
+                      {{ hall.name }}
+                    </a>
+                  </h2>
+                  <div class="lama-meta-line">
+                    <span class="lama-num">
+                      <i class="fa-solid fa-users me-1 opacity-75" aria-hidden="true"></i>{{ hall.max_capacity }} guests max
+                    </span>
+                    {% if hall.is_featured %}
+                      <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+                      <span class="text-brown-lama fw-semibold">Featured</span>
+                    {% endif %}
+                  </div>
+                </div>
 
-    {% for hall in halls %}
-        <div>
-            <h3><a href="{% url 'hall_details' hall.pk %}">{{ hall.name }}</a></h3>
-            <p>Area: {{ hall.area }}</p>
-            <p>Price: {{ hall.price }} BHD</p>
-            <p>Capacity: {{ hall.max_capacity }} guests</p>
-            <p>Rating: {{ hall.rating_avg }}</p>
-            <p>Event Types: {{ hall.event_types|join:", " }}</p>
-            <p>Facilities: {{ hall.facilities|join:", " }}</p>
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                  {% if hall.event_types %}
+                    <div class="mb-2 small">
+                      <span class="text-muted-lama d-block fw-semibold mb-1">Event Types</span>
+                      <span class="text-dark-lama">{{ hall.event_types|join:", " }}</span>
+                    </div>
+                  {% endif %}
+
+                  {% if hall.facilities %}
+                    <div class="mb-3 small">
+                      <span class="text-muted-lama d-block fw-semibold mb-1">Facilities</span>
+                      <span class="text-muted-lama">{{ hall.facilities|join:", " }}</span>
+                    </div>
+                  {% endif %}
+
+                  <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                      <div class="lama-price-tag">{{ hall.price }} <span class="fs-6 fw-semibold text-brown-lama">BHD</span></div>
+                      <div class="small text-muted-lama">per day</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <a href="{% url 'hall_details' hall.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                        View Details
+                      </a>
+                      <a href="{% url 'create_booking' hall.pk %}" class="btn btn-sm btn-lama-dark text-nowrap">
+                        Book
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
         </div>
-        <hr>
-    {% empty %}
-        <p>No halls match your search criteria.</p>
-    {% endfor %}
-
-</body>
-</html>
+      {% else %}
+        <div class="lama-empty-state my-3">
+          <div class="lama-empty-icon">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </div>
+          <h2 class="h5 mb-2">No halls match your search criteria</h2>
+          <p class="small text-muted-lama mb-3">
+            Try broadening your area, price limit, or guest capacity to see more Bahrain venues.
+          </p>
+          <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-dark">Clear All Filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
