@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
-from .models import Hall, UserProfile
+from .models import Hall, UserProfile, EventPackage, AdditionalService
 
 
 
@@ -29,14 +29,18 @@ class HallSearchForm(forms.Form):
 
 
 class BookingForm(forms.Form):
-    event_type = forms.ChoiceField( choices=[],label="Event Type")
-    event_date = forms.DateField( widget=forms.DateInput(attrs={"type": "date"}), label="Event Date" )
-    num_days = forms.IntegerField(min_value=1, max_value=30,initial=1,label="Number of Days")
+    event_type = forms.ChoiceField(choices=[], label="Event Type")
+    event_date = forms.DateField( widget=forms.DateInput(attrs={"type": "date"}), label="Event Date")
+    num_days = forms.IntegerField(min_value=1, max_value=5, initial=1, label="Number of Days")
+    event_package = forms.ModelChoiceField(queryset=EventPackage.objects.filter(is_available=True),required=False,label="Event Package",empty_label="No package")
+    additional_services = forms.ModelMultipleChoiceField( queryset=AdditionalService.objects.filter(is_available=True),required=False,
+        label="Additional Services", widget=forms.CheckboxSelectMultiple)
 
     def __init__(self, *args, **kwargs):
         event_types = kwargs.pop("event_types", [])
         super().__init__(*args, **kwargs)
-        self.fields["event_type"].choices = [ (event, event) for event in event_types]
+
+        self.fields["event_type"].choices = [(event, event) for event in event_types]
 
 
 class ReviewForm(forms.Form):
@@ -84,3 +88,14 @@ class HallImageForm(forms.Form):
             raise forms.ValidationError("The image must be smaller than 5 MB.")
 
         return image
+
+
+class ReportIssueForm(forms.Form):
+    subject = forms.CharField(max_length=200, label="Subject")
+    hall = forms.ModelChoiceField(queryset=Hall.objects.filter(approval_status="Approved"),required=False,label="Related Hall")
+    description = forms.CharField( widget=forms.Textarea(attrs={"rows": 5}),label="Describe the Issue")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"

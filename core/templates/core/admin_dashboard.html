@@ -1,0 +1,125 @@
+
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h1>Admin Dashboard</h1>
+    <p>Manage hall approvals and reported issues.</p>
+
+    {% for message in messages %}
+        <div class="alert alert-info">{{ message }}</div>
+    {% endfor %}
+
+    <hr>
+
+    <h3>Dashboard Overview</h3>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3">
+                <h5>Total Halls</h5>
+                <h2>{{ total_halls }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <h5>Pending Halls</h5>
+                <h2>{{ pending_count }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <h5>Approved Halls</h5>
+                <h2>{{ approved_count }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <h5>Rejected Halls</h5>
+                <h2>{{ rejected_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <h3>Pending Hall Approvals</h3>
+
+    {% for hall in pending_halls %}
+        <div class="card p-3 mb-3">
+            <h5>{{ hall.name }}</h5>
+            <p>Area: {{ hall.area }}</p>
+            <p>Price: {{ hall.price }} BHD</p>
+            <p>Maximum Capacity: {{ hall.max_capacity }}</p>
+            <p>Status: {{ hall.approval_status }}</p>
+
+            <div class="d-flex gap-2">
+
+                <form method="POST" action="{% url 'approve_hall' hall.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-success" type="submit">
+                        Approve
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'reject_hall' hall.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger" type="submit">
+                        Reject
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    {% empty %}
+        <p>No pending halls.</p>
+    {% endfor %}
+
+    <hr>
+
+    <h3>Reported Issues</h3>
+
+    <p>Total Issues: {{ total_issues }}</p>
+    <p>Open Issues: {{ open_issues }}</p>
+
+    {% for issue in issues %}
+        <div class="card p-3 mb-3">
+
+            <h5>{{ issue.subject }}</h5>
+
+            <p><strong>Reporter:</strong> {{ issue.reporter_name }}</p>
+            <p><strong>Email:</strong> {{ issue.reporter_email }}</p>
+            <p><strong>Description:</strong> {{ issue.description }}</p>
+            <p><strong>Submitted:</strong> {{ issue.created_at }}</p>
+            <p><strong>Current Status:</strong> {{ issue.status }}</p>
+
+            <form method="POST" action="{% url 'update_reported_issue' issue.pk %}">
+                {% csrf_token %}
+
+                <label class="form-label">Update Status</label>
+
+                <select name="status" class="form-select mb-2">
+                    <option value="Open" {% if issue.status == "Open" %}selected{% endif %}>Open</option>
+                    <option value="In Progress" {% if issue.status == "In Progress" %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if issue.status == "Resolved" %}selected{% endif %}>Resolved</option>
+                    <option value="Closed" {% if issue.status == "Closed" %}selected{% endif %}>Closed</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">
+                    Update Issue
+                </button>
+            </form>
+
+        </div>
+    {% empty %}
+        <p>No reported issues.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

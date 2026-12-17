@@ -20,6 +20,12 @@ path("owner-dashboard/add-hall/", views.add_hall, name="add_hall"),path("owner-d
     path("owner-dashboard/block-date/", views.block_hall_date, name="block_hall_date"),
     path("owner-dashboard/remove-blocked-date/<str:blocked_id>/", views.remove_blocked_date, name="remove_blocked_date"),
     path("owner-dashboard/business-profile/", views.edit_business_profile, name="edit_business_profile"),
+    path("report-issue/", views.report_issue, name="report_issue"),
+    path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
+    path("admin-dashboard/approve-hall/<str:hall_id>/", views.approve_hall, name="approve_hall"),
+    path("admin-dashboard/reject-hall/<str:hall_id>/", views.reject_hall, name="reject_hall"),
+    path("admin-dashboard/update-issue/<str:issue_id>/", views.update_reported_issue, name="update_reported_issue"),
+
 
     ]
 

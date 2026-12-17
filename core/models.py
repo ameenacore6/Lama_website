@@ -51,6 +51,8 @@ class Booking(models.Model):
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=50)
     payment_status = models.CharField(max_length=50)
+    package_details = models.JSONField(null=True, blank=True)
+    selected_services = models.JSONField(default=list, blank=True)
 
     class Meta:
         db_table = "bookings"
@@ -93,6 +95,7 @@ class HallBlockedDate(models.Model):
 
 class HallReview(models.Model):
     hall_id = ObjectIdField()
+    booking_id = ObjectIdField(null=True, blank=True)
     customer_name = models.CharField(max_length=200)
     rating = models.IntegerField()
     comment = models.TextField()
@@ -101,9 +104,6 @@ class HallReview(models.Model):
     class Meta:
         db_table = "reviews"
         managed = False
-
-    def __str__(self):
-        return f"{self.customer_name} - {self.rating}/5"
 
 class UserProfile(models.Model):
     user_id = ObjectIdField(unique=True)

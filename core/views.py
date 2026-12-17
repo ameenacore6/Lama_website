@@ -1,18 +1,20 @@
 from django.shortcuts import render, redirect,get_object_or_404
 from django.contrib.auth import login,logout
-from .forms import RegistrationForm,LoginForm,HallSearchForm, BookingForm ,ReviewForm, PaymentForm,HallForm,OwnerBlockedDateForm,BusinessProfileForm, HallImageForm
+from .forms import RegistrationForm,LoginForm,HallSearchForm, BookingForm ,ReviewForm, PaymentForm,HallForm,OwnerBlockedDateForm,BusinessProfileForm, HallImageForm, ReportIssueForm,EventPackage, AdditionalService
 from datetime import timedelta,datetime, time
 from django.utils import timezone
 from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.views.decorators.http import require_POST
 from django.db.models import Q
-from .models import Hall,UserProfile,HallReview, Booking,HallBlockedDate, Payment,HallImage
+from decimal import Decimal
+from .models import Hall,UserProfile,HallReview, Booking,HallBlockedDate, Payment,HallImage,ReportedIssue,AdditionalService
 
 
 def home(request):
     halls = Hall.objects.filter(approval_status="Approved")
-    return render(request, "core/home.html", { "halls": halls})
+    services = AdditionalService.objects.filter(is_active=True).order_by("name")
+    return render(request, "core/home.html", { "halls": halls,"services": services })
 
 
 
@@ -27,43 +29,21 @@ def owner_dashboard(request):
 
     halls = Hall.objects.filter(owner_id=request.user.pk)
     hall_ids = halls.values_list("id", flat=True)
-
-    bookings = Booking.objects.filter(
-        hall_id__in=hall_ids
-    ).order_by("-event_date")
-
+    bookings = Booking.objects.filter(hall_id__in=hall_ids).order_by("-event_date")
     booking_ids = bookings.values_list("id", flat=True)
-
-    payments = Payment.objects.filter(
-        booking_id__in=booking_ids
-    ).order_by("-payment_date")
-
-    blocked_dates = HallBlockedDate.objects.filter(
-        hall_id__in=hall_ids
-    ).order_by("blocked_date")
-
+    payments = Payment.objects.filter( booking_id__in=booking_ids).order_by("-payment_date")
+    blocked_dates = HallBlockedDate.objects.filter( hall_id__in=hall_ids).order_by("blocked_date")
     images = HallImage.objects.filter(hall_id__in=hall_ids)
+    upcoming_bookings = bookings.filter(event_date__gte=timezone.now(),status__in=["Pending", "Confirmed"])
 
-    upcoming_bookings = bookings.filter(
-        event_date__gte=timezone.now(),
-        status__in=["Pending", "Confirmed"]
-    )
-
-    context = {
-        "profile": profile,
-        "halls": halls,
-        "bookings": bookings,
-        "payments": payments,
-        "blocked_dates": blocked_dates,
-        "images": images,
+    context = { "profile": profile,"halls": halls,
+        "bookings": bookings,"payments": payments,
+        "blocked_dates": blocked_dates,"images": images,
         "blocked_form": OwnerBlockedDateForm(halls=halls),
         "total_halls": halls.count(),
         "pending_halls": halls.filter(approval_status="Pending").count(),
         "approved_halls": halls.filter(approval_status="Approved").count(),
-        "total_bookings": bookings.count(),
-        "upcoming_bookings": upcoming_bookings.count(),
-    }
-
+        "total_bookings": bookings.count(),"upcoming_bookings": upcoming_bookings.count(), }
     return render(request, "core/owner_dashboard.html", context)
 
 
@@ -72,7 +52,6 @@ def owner_access(request):
         return None
 
     profile = get_object_or_404(UserProfile, user_id=request.user.pk)
-
     if profile.role != "hall_owner":
         return None
 
@@ -84,9 +63,7 @@ def edit_hall(request, hall_id):
     if profile is None:
         return redirect("login" if not request.user.is_authenticated else "home")
 
-    hall = get_object_or_404(
-        Hall, pk=hall_id, owner_id=request.user.pk
-    )
+    hall = get_object_or_404(Hall, pk=hall_id, owner_id=request.user.pk)
 
     if request.method == "POST":
         form = HallForm(request.POST, instance=hall)
@@ -100,10 +77,7 @@ def edit_hall(request, hall_id):
     else:
         form = HallForm(instance=hall)
 
-    return render(request, "core/edit_hall.html", {
-        "form": form,
-        "hall": hall
-    })
+    return render(request, "core/edit_hall.html", {"form": form,"hall": hall })
 
 
 def manage_hall_gallery(request, hall_id):
@@ -111,44 +85,27 @@ def manage_hall_gallery(request, hall_id):
     if profile is None:
         return redirect("login" if not request.user.is_authenticated else "home")
 
-    hall = get_object_or_404(
-        Hall, pk=hall_id, owner_id=request.user.pk
-    )
+    hall = get_object_or_404(Hall, pk=hall_id, owner_id=request.user.pk)
 
     if request.method == "POST":
         form = HallImageForm(request.POST, request.FILES)
         if form.is_valid():
             uploaded_file = form.cleaned_data["image"]
-            file_path = default_storage.save(
-                f"halls/{hall.pk}/{uploaded_file.name}",
-                uploaded_file
-            )
+            file_path = default_storage.save(f"halls/{hall.pk}/{uploaded_file.name}",uploaded_file)
 
             if form.cleaned_data["is_primary"]:
-                HallImage.objects.filter(
-                    hall_id=hall.pk
-                ).update(is_primary=False)
+                HallImage.objects.filter( hall_id=hall.pk ).update(is_primary=False)
 
             HallImage.objects.create(
-                hall_id=hall.pk,
-                image_path=file_path,
-                alt_text=form.cleaned_data["alt_text"],
-                is_primary=form.cleaned_data["is_primary"],
-                uploaded_at=timezone.now()
-            )
+                hall_id=hall.pk,image_path=file_path,alt_text=form.cleaned_data["alt_text"],
+                is_primary=form.cleaned_data["is_primary"],uploaded_at=timezone.now())
 
             messages.success(request, "Image uploaded successfully.")
             return redirect("manage_hall_gallery", hall_id=hall.pk)
     else:
         form = HallImageForm()
-
     images = HallImage.objects.filter(hall_id=hall.pk)
-
-    return render(request, "core/hall_gallery.html", {
-        "hall": hall,
-        "form": form,
-        "images": images
-    })
+    return render(request, "core/hall_gallery.html", { "hall": hall,"form": form, "images": images })
 
 
 @require_POST
@@ -158,9 +115,7 @@ def delete_hall_image(request, image_id):
         return redirect("login" if not request.user.is_authenticated else "home")
 
     image = get_object_or_404(HallImage, pk=image_id)
-    hall = get_object_or_404(
-        Hall, pk=image.hall_id, owner_id=request.user.pk
-    )
+    hall = get_object_or_404(Hall, pk=image.hall_id, owner_id=request.user.pk)
 
     default_storage.delete(image.image_path)
     image.delete()
@@ -293,48 +248,82 @@ def hall_details(request, hall_id):
 
 
 def create_booking(request, hall_id):
-    hall = get_object_or_404( Hall, pk=hall_id,approval_status="Approved")
+    hall = get_object_or_404(Hall, pk=hall_id, approval_status="Approved" )
 
     if not request.user.is_authenticated:
         return redirect("login")
-
     form = BookingForm(request.POST or None,event_types=hall.event_types)
+
     if request.method == "POST" and form.is_valid():
+
         event_date = form.cleaned_data["event_date"]
         num_days = form.cleaned_data["num_days"]
-
-        start_date = timezone.make_aware(timezone.datetime.combine(event_date, timezone.datetime.min.time() ) )
+        selected_package = form.cleaned_data["event_package"]
+        selected_services = form.cleaned_data["additional_services"]
+        start_date = timezone.make_aware( timezone.datetime.combine(event_date, timezone.datetime.min.time()))
         end_date = start_date + timedelta(days=num_days)
 
         if event_date < timezone.localdate():
             form.add_error("event_date", "Choose a future date.")
         else:
-            existing_bookings = Booking.objects.filter(hall_id=hall.pk,status__in=["Pending", "Confirmed"])
+
+            existing_bookings = Booking.objects.filter(hall_id=hall.pk,status__in=["Pending", "Confirmed"] )
             overlapping = False
 
             for booking in existing_bookings:
-                booking_end = booking.event_date + timedelta(days=booking.num_days)
+                booking_end = booking.event_date + timedelta( days=booking.num_days)
                 if start_date < booking_end and end_date > booking.event_date:
                     overlapping = True
                     break
 
-            blocked_dates = HallBlockedDate.objects.filter( hall_id=hall.pk,blocked_date__gte=start_date,blocked_date__lt=end_date )
+            blocked_dates = HallBlockedDate.objects.filter(hall_id=hall.pk, blocked_date__gte=start_date,blocked_date__lt=end_date)
 
             if overlapping:
-                form.add_error(None, "This hall is already booked for those dates.")
-
+                form.add_error( None,"This hall is already booked for those dates." )
             elif blocked_dates.exists():
-                form.add_error(None, "The hall is unavailable on one or more selected dates.")
-
+                form.add_error( None,"The hall is unavailable on one or more selected dates.")
             else:
-                booking = Booking.objects.create(
-                    booking_code=f"LAMA-{timezone.now().strftime('%Y%m%d%H%M%S')}", hall_id=hall.pk,
-                    customer_name=request.user.username,event_type=form.cleaned_data["event_type"],
-                    event_date=start_date,num_days=num_days,
-                    total_price=hall.price * num_days, status="Pending", payment_status="Unpaid")
-                return redirect("make_payment", booking_id=booking.pk)
+                hall_total = hall.price * num_days
 
-    return render(request, "core/create_booking.html", {"form": form, "hall": hall})
+                package_price = ( selected_package.price
+                     if selected_package
+                    else Decimal("0.00"))
+
+                included_services = (selected_package.included_services
+                    if selected_package
+                    else [])
+
+                extra_services = [ service
+                    for service in selected_services
+                    if service.name not in included_services]
+
+                services_total = sum((service.price for service in extra_services), Decimal("0.00"))
+                final_total = ( hall_total + package_price + services_total )
+                package_data = None
+
+                if selected_package:
+                    package_data = { "package_id": str(selected_package.pk), "name": selected_package.name,
+                        "description": selected_package.description,"price": str(selected_package.price),
+                        "included_services": list( selected_package.included_services) }
+
+                services_data = []
+                for service in extra_services:
+                    services_data.append({
+                        "service_id": str(service.pk), "name": service.name,
+                        "category": service.category,"price": str(service.price) })
+
+                booking = Booking.objects.create(
+                    booking_code=f"LAMA-{timezone.now().strftime('%Y%m%d%H%M%S')}",
+                    hall_id=hall.pk, customer_name=request.user.username,
+                    event_type=form.cleaned_data["event_type"], event_date=start_date,
+                    num_days=num_days, total_price=final_total,
+                    status="Pending", payment_status="Unpaid",
+                    package_details=package_data, selected_services=services_data)
+
+                return redirect( "make_payment",booking_id=booking.pk )
+
+    return render( request,"core/create_booking.html",{"form": form,"hall": hall})
+
 
 def booking_success(request, booking_id):
     if not request.user.is_authenticated:
@@ -344,37 +333,61 @@ def booking_success(request, booking_id):
     return render(request, "core/booking_success.html", { "booking": booking})
 
 
+
 def my_bookings(request):
     if not request.user.is_authenticated:
         return redirect("login")
-    bookings = Booking.objects.filter(customer_name=request.user.username).order_by("-event_date")
-    return render(request, "core/my_bookings.html", {"bookings": bookings})
+    bookings = Booking.objects.filter( customer_name=request.user.username, status__in=["Confirmed", "Cancelled"] ).order_by("-event_date")
+    for booking in bookings:
+        booking.payment_record = Payment.objects.filter(booking_id=booking.pk).first()
+        booking.has_review = HallReview.objects.filter( booking_id=booking.pk).exists()
+
+    return render(request, "core/my_bookings.html", {"bookings": bookings })
 
 
+@require_POST
 def cancel_booking(request, booking_id):
     if not request.user.is_authenticated:
         return redirect("login")
 
-    booking = get_object_or_404(Booking,pk=booking_id,customer_name=request.user.username)
-    if request.method == "POST" and booking.status == "Pending":
+    booking = get_object_or_404( Booking, pk=booking_id, customer_name=request.user.username)
+
+    if booking.status == "Confirmed" and booking.payment_status == "Paid":
         booking.status = "Cancelled"
         booking.save()
+        messages.warning( request, "Your booking has been cancelled. ""Please note that payments are non-refundable." )
+    else:
+        messages.error(request,"Only confirmed and paid bookings can be cancelled.")
     return redirect("my_bookings")
+
 
 
 def submit_review(request, hall_id):
     if not request.user.is_authenticated:
         return redirect("login")
-    hall = get_object_or_404(Hall,pk=hall_id,approval_status="Approved")
-    form = ReviewForm(request.POST or None)
 
-    if request.method == "POST" and form.is_valid():
-        HallReview.objects.create(hall_id=hall.pk,
-            customer_name=request.user.username, rating=int(form.cleaned_data["rating"]),
-            comment=form.cleaned_data["comment"],created_at=timezone.now())
-        return redirect("hall_details", hall_id=hall.pk)
+    hall = get_object_or_404( Hall, pk=hall_id, approval_status="Approved" )
+    if request.method == "POST":
+        form = ReviewForm(request.POST)
 
-    return render(request, "core/submit_review.html", { "form": form,"hall": hall})
+        if form.is_valid():
+            booking_id = request.POST.get("booking_id")
+            booking = get_object_or_404( Booking, pk=booking_id,hall_id=hall.pk,customer_name=request.user.username,
+                status="Completed", payment_status="Paid")
+            existing_review = HallReview.objects.filter( booking_id=booking.pk).first()
+
+            if existing_review:
+                messages.error(request, "You have already reviewed this booking.")
+                return redirect("my_bookings")
+
+            HallReview.objects.create( hall_id=hall.pk, booking_id=booking.pk,customer_name=request.user.username,
+                rating=int(form.cleaned_data["rating"]),  comment=form.cleaned_data["comment"], created_at=timezone.now() )
+            messages.success(request, "Your verified review has been submitted.")
+            return redirect("hall_details", hall_id=hall.pk)
+
+    else:
+        form = ReviewForm()
+    return render(request, "core/submit_review.html", { "form": form, "hall": hall})
 
 
 def make_payment(request, booking_id):
@@ -386,10 +399,8 @@ def make_payment(request, booking_id):
     if booking.status == "Cancelled":
         return redirect("my_bookings")
 
-
     if booking.payment_status == "Paid":
         return redirect("booking_success", booking_id=booking.pk)
-
     form = PaymentForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -398,10 +409,14 @@ def make_payment(request, booking_id):
             amount=booking.total_price,payment_method=form.cleaned_data["payment_method"],
             payment_status="Paid",payment_date=timezone.now())
         booking.payment_status = "Paid"
+        booking.status = "Confirmed"
         booking.save()
         return redirect("booking_success", booking_id=booking.pk)
 
-    return render(request, "core/make_payment.html", {"form": form,"booking": booking})
+    hall = get_object_or_404(Hall, pk=booking.hall_id)
+
+    return render(request, "core/make_payment.html", {"form": form,"booking": booking, "hall": hall, "daily_price": hall.price,"hall_total": hall.price * booking.num_days,
+         "package_details": booking.package_details,"selected_services": booking.selected_services or [], "total_price": booking.total_price})
 
 
 
@@ -409,10 +424,7 @@ def add_hall(request):
     if not request.user.is_authenticated:
         return redirect("login")
 
-    profile = get_object_or_404(
-        UserProfile,
-        user_id=request.user.pk
-    )
+    profile = get_object_or_404( UserProfile,  user_id=request.user.pk)
 
     if profile.role != "hall_owner":
         return redirect("home")
@@ -436,3 +448,109 @@ def add_hall(request):
     return render(request, "core/add_hall.html", {"form": form})
 
 
+
+def report_issue(request):
+    if not request.user.is_authenticated:
+        return redirect("login")
+
+    if request.method == "POST":
+        form = ReportIssueForm(request.POST)
+
+        if form.is_valid():
+            hall = form.cleaned_data["hall"]
+
+            ReportedIssue.objects.create(
+                reporter_name=request.user.username,reporter_email=request.user.email,
+                subject=form.cleaned_data["subject"], description=form.cleaned_data["description"],
+                hall_id=hall.pk if hall else None,
+                status="Open",created_at=timezone.now())
+            messages.success( request,  "Your issue has been submitted successfully." )
+            return redirect("report_issue")
+
+    else:
+        form = ReportIssueForm()
+    return render(request, "core/report_issue.html", {"form": form })
+
+
+
+
+def admin_access(request):
+    if not request.user.is_authenticated:
+        return redirect("login")
+
+    if not request.user.is_superuser:
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect("home")
+
+    return None
+
+
+def admin_dashboard(request):
+    access = admin_access(request)
+    if access:
+        return access
+
+    pending_halls = Hall.objects.filter(
+        approval_status="Pending"
+    ).order_by("-created_at")
+
+    issues = ReportedIssue.objects.all().order_by("-created_at")
+
+    context = {
+        "pending_halls": pending_halls,
+        "issues": issues,
+        "total_halls": Hall.objects.count(),
+        "pending_count": Hall.objects.filter(approval_status="Pending").count(),
+        "approved_count": Hall.objects.filter(approval_status="Approved").count(),
+        "rejected_count": Hall.objects.filter(approval_status="Rejected").count(),
+        "total_issues": issues.count(),
+        "open_issues": ReportedIssue.objects.filter(status="Open").count(),
+    }
+
+    return render(request, "core/admin_dashboard.html", context)
+
+
+@require_POST
+def approve_hall(request, hall_id):
+    access = admin_access(request)
+    if access:
+        return access
+
+    hall = get_object_or_404( Hall, pk=hall_id, approval_status="Pending" )
+    hall.approval_status = "Approved"
+    hall.save()
+
+    messages.success(request, f"{hall.name} has been approved.")
+    return redirect("admin_dashboard")
+
+
+@require_POST
+def reject_hall(request, hall_id):
+    access = admin_access(request)
+    if access:
+        return access
+    hall = get_object_or_404( Hall, pk=hall_id,approval_status="Pending" )
+    hall.approval_status = "Rejected"
+    hall.save()
+
+    messages.warning(request, f"{hall.name} has been rejected.")
+    return redirect("admin_dashboard")
+
+@require_POST
+def update_reported_issue(request, issue_id):
+    access = admin_access(request)
+    if access:
+        return access
+
+    issue = get_object_or_404(ReportedIssue, pk=issue_id)
+    new_status = request.POST.get("status")
+    allowed_statuses = ["Open", "In Progress", "Resolved", "Closed"]
+
+    if new_status in allowed_statuses:
+        issue.status = new_status
+        issue.save()
+        messages.success(request, "Issue status updated.")
+    else:
+        messages.error(request, "Invalid issue status.")
+
+    return redirect("admin_dashboard")

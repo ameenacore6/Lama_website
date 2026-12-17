@@ -1,34 +1,62 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book {{ hall.name }} | Lama</title>
+    <title>Book Hall | Lama</title>
 </head>
 <body>
 
     <h1>Book {{ hall.name }}</h1>
 
-    <p>Area: {{ hall.area }}</p>
-    <p>Daily Price: {{ hall.price }} BHD</p>
-    <p>Maximum Capacity: {{ hall.max_capacity }} guests</p>
-
-    <h2>Booking Details</h2>
+    <p>Daily Hall Price: {{ hall.price }} BHD</p>
 
     <form method="POST">
         {% csrf_token %}
 
-        {{ form.as_p }}
+        {{ form.non_field_errors }}
 
-        <button type="submit">Submit Booking Request</button>
+        <h3>Event Details</h3>
+
+        <p>{{ form.event_type.label_tag }}</p>
+        {{ form.event_type }}
+        {{ form.event_type.errors }}
+
+        <p>{{ form.event_date.label_tag }}</p>
+        {{ form.event_date }}
+        {{ form.event_date.errors }}
+
+        <p>{{ form.num_days.label_tag }}</p>
+        {{ form.num_days }}
+        {{ form.num_days.errors }}
+
+        <hr>
+
+        <h3>Select an Event Package</h3>
+
+        <p>Choose an optional package for your event.</p>
+
+        {{ form.event_package }}
+        {{ form.event_package.errors }}
+
+        <hr>
+
+        <h3>Additional Services</h3>
+
+        <p>
+            Select any extra services you need.
+            Services already included in your selected package
+            will not be charged twice.
+        </p>
+
+        {{ form.additional_services }}
+        {{ form.additional_services.errors }}
+
+        <br>
+
+        <button type="submit">Continue to Payment</button>
+
     </form>
-
-    <p>
-        <a href="{% url 'hall_details' hall.pk %}">
-            Back to Hall Details
-        </a>
-    </p>
 
 </body>
 </html>

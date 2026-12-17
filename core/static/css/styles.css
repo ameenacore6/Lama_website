@@ -1,0 +1,1896 @@
+
+:root {
+  --bg: #F7F3ED;
+  --beige: #E8DFD3;
+  --soft: #D8CFC2;
+  --dark: #252525;
+  --brown: #514B45;
+  --accent: #A18F7B;
+  --text: #292724;
+  --muted: #6F6861;
+  --white: #FFFFFF;
+  --border: #E5DCD0;
+  --font: "Plus Jakarta Sans", "Tajawal", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 10px rgba(37, 37, 37, 0.04);
+  --shadow-md: 0 12px 30px rgba(37, 37, 37, 0.08);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg);
+  font-family: var(--font);
+  color: var(--text);
+  margin: 0;
+  font-size: 0.975rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1200px;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Warm Editorial Typographic Hierarchy */
+h1, h2, .lama-serif {
+  font-family: var(--font-serif);
+  color: var(--dark);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+h3, h4, h5, h6 {
+  font-family: var(--font);
+  color: var(--brown);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+/* Tabular numerals for aligned BHD amounts, capacities, and tables */
+table,
+.lama-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Helper Classes */
+.text-muted-lama { color: var(--muted); }
+.text-brown-lama { color: var(--brown); }
+.text-dark-lama { color: var(--dark); }
+.text-cream-lama { color: var(--bg); }
+.text-soft-lama { color: var(--soft); }
+.bg-cream { background-color: var(--bg); }
+.bg-beige { background-color: var(--beige); }
+.desc-max-md { max-width: 640px; }
+.desc-max-prose { max-width: 68ch; }
+.no-underline { text-decoration: none; }
+.alert-rounded { border-radius: var(--radius); }
+
+.lama-section {
+  padding-top: 4.25rem;
+  padding-bottom: 4.25rem;
+}
+
+@media (max-width: 767.98px) {
+  .lama-section {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+.lama-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+.lama-badge-warm {
+  background-color: var(--beige);
+  color: var(--brown);
+  border: 1px solid var(--soft);
+  font-weight: 600;
+}
+
+/* Cohesive Warm-Editorial Status Labels (WCAG AA contrast + explicit text) */
+.lama-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lama-status-confirmed {
+  background-color: #E7EFEA;
+  color: #214B35;
+  border-color: #C7DBCE;
+}
+
+.lama-status-pending {
+  background-color: #F4ECDF;
+  color: #6B4D20;
+  border-color: #DFC9A6;
+}
+
+.lama-status-cancelled {
+  background-color: #F4E6E5;
+  color: #7B2E2B;
+  border-color: #DFC0BE;
+}
+
+.lama-status-accent {
+  background-color: var(--beige);
+  color: var(--brown);
+  border-color: var(--soft);
+}
+
+/* Quiet Editorial Unboxed Metadata Line */
+.lama-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.lama-meta-sep {
+  opacity: 0.55;
+}
+
+/* Brand Styling */
+.lama-brand {
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+
+.lama-brand-ar {
+  color: var(--accent);
+  font-family: "Tajawal", sans-serif;
+  font-weight: 700;
+}
+
+/* Fixed Floating Contrasting Dark Desktop Navigation Bar (Always Visible When Scrolling) */
+.lama-navbar-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  padding: 14px 16px 4px;
+}
+
+.lama-page-main {
+  padding-top: 86px;
+}
+
+@media (max-width: 991.98px) {
+  .lama-page-main {
+    padding-top: 76px;
+  }
+}
+
+/* Prevent anchored sections (#contact, #bookings, #admin-halls, etc.) from hiding under the fixed navbar */
+section[id],
+div[id] {
+  scroll-margin-top: 96px;
+}
+
+.lama-flash-overlay {
+  position: fixed;
+  top: 86px;
+  left: 0;
+  right: 0;
+  z-index: 1025;
+  pointer-events: none;
+}
+
+.lama-flash-overlay .alert {
+  pointer-events: auto;
+}
+
+/* Consistent Lama-Palette Flash Alerts & Notifications (Clean Hairline Borders) */
+.lama-alert {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--white);
+  color: var(--text);
+  padding: 0.9rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.lama-alert-icon {
+  font-size: 1rem;
+  line-height: 1.45;
+  flex-shrink: 0;
+}
+
+.lama-alert-success {
+  background-color: #F4F7F4;
+  border-color: #C7DBCE;
+  color: #1F4431;
+}
+
+.lama-alert-success .lama-alert-icon {
+  color: #2A6345;
+}
+
+.lama-alert-warning {
+  background-color: #F8F2E7;
+  border-color: #DFC9A6;
+  color: #5C4119;
+}
+
+.lama-alert-warning .lama-alert-icon {
+  color: #825E24;
+}
+
+.lama-alert-danger {
+  background-color: #FBF1F0;
+  border-color: #E2BEBC;
+  color: #6E2623;
+}
+
+.lama-alert-danger .lama-alert-icon {
+  color: #8E332F;
+}
+
+.lama-alert-info {
+  background-color: var(--white);
+  border-color: var(--soft);
+  color: var(--text);
+}
+
+.lama-alert-info .lama-alert-icon {
+  color: var(--brown);
+}
+
+/* Reusable Confirmation Modal (Lama Palette Only) */
+.lama-confirm-modal {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.lama-confirm-modal .modal-header,
+.lama-confirm-modal .modal-footer {
+  border-color: var(--border) !important;
+  padding: 1rem 1.35rem;
+}
+
+.lama-confirm-modal .modal-body {
+  padding: 1.25rem 1.35rem;
+}
+
+.lama-confirm-warning {
+  background-color: var(--beige);
+  border: 1px solid var(--soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--dark);
+}
+
+.lama-navbar {
+  max-width: 1240px;
+  margin: 0 auto;
+  background-color: rgba(81, 75, 69, 0.95);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  border: 1px solid rgba(232, 223, 211, 0.2);
+  box-shadow: 0 12px 28px rgba(37, 37, 37, 0.18);
+}
+
+.lama-navbar .lama-brand {
+  color: var(--bg);
+}
+
+.lama-navbar .lama-brand-ar {
+  color: #DFCBB5;
+}
+
+.lama-navbar .nav-link {
+  color: #EAE2D8;
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 11px;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lama-nav-icon {
+  font-size: 0.82rem;
+  opacity: 0.88;
+}
+
+.lama-icon-fixed {
+  width: 1.1em;
+  text-align: center;
+}
+
+.lama-navbar .nav-link:hover,
+.lama-navbar .nav-link.active {
+  color: var(--white);
+  background-color: rgba(247, 243, 237, 0.16);
+}
+
+.lama-navbar .nav-link.active {
+  font-weight: 700;
+}
+
+.lama-nav-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 12px;
+  background-color: rgba(247, 243, 237, 0.12);
+  border: 1px solid rgba(232, 223, 211, 0.22);
+  transition: var(--transition);
+}
+
+.lama-nav-profile:hover,
+.lama-nav-profile.active {
+  color: var(--white);
+  background-color: rgba(247, 243, 237, 0.24);
+}
+
+.btn-lama-nav-outline {
+  color: var(--bg);
+  border: 1px solid rgba(247, 243, 237, 0.45);
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: var(--transition);
+}
+
+.btn-lama-nav-outline:hover {
+  background-color: rgba(247, 243, 237, 0.14);
+  color: var(--white);
+  border-color: var(--bg);
+}
+
+.btn-lama-nav-cream {
+  background-color: var(--bg);
+  color: var(--dark);
+  border: 1px solid var(--bg);
+  border-radius: 12px;
+  padding: 6px 15px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: var(--transition);
+}
+
+.btn-lama-nav-cream:hover {
+  background-color: var(--white);
+  color: var(--dark);
+}
+
+.btn-lama-nav-ghost {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #DFD5C8;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: var(--transition);
+}
+
+.btn-lama-nav-ghost:hover {
+  color: var(--white);
+  background-color: rgba(247, 243, 237, 0.1);
+}
+
+.lama-navbar-toggler {
+  border-color: rgba(247, 243, 237, 0.35);
+  color: var(--bg);
+}
+
+/* Mobile Slide-In Sidebar Drawer (Only visible on < lg screens) */
+.lama-mobile-drawer {
+  background-color: var(--bg);
+  width: 270px !important;
+  max-width: 82vw;
+  border-right: 1px solid var(--border);
+}
+
+.lama-drawer-link {
+  display: block;
+  color: var(--brown);
+  font-weight: 500;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  transition: var(--transition);
+}
+
+.lama-drawer-link:hover,
+.lama-drawer-link.active {
+  background-color: var(--beige);
+  color: var(--dark);
+}
+
+.lama-drawer-link.active {
+  font-weight: 700;
+}
+
+/* Buttons (Consistent Padding, Smooth 200ms Settling) */
+.btn-main,
+.btn-lama-dark {
+  background-color: var(--dark);
+  color: var(--white);
+  border: 1px solid var(--dark);
+  border-radius: var(--radius-sm);
+  padding: 0.625rem 1.35rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: var(--transition);
+}
+
+.btn-main:hover,
+.btn-lama-dark:hover {
+  background-color: var(--brown);
+  border-color: var(--brown);
+  color: var(--white);
+  transform: translateY(-1px);
+}
+
+.btn-outline-lama,
+.btn-lama-outline {
+  background-color: transparent;
+  color: var(--brown);
+  border: 1px solid var(--soft);
+  border-radius: var(--radius-sm);
+  padding: 0.625rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: var(--transition);
+}
+
+.btn-outline-lama:hover,
+.btn-lama-outline:hover {
+  background-color: var(--brown);
+  border-color: var(--brown);
+  color: var(--white);
+  transform: translateY(-1px);
+}
+
+.btn-sm.btn-lama-dark,
+.btn-sm.btn-lama-outline {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.84rem;
+  border-radius: 9px;
+}
+
+/* Warm Editorial Form Controls */
+.form-control,
+.form-select {
+  background-color: var(--white);
+  border: 1px solid var(--soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.93rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+  padding: 0.42rem 0.72rem;
+  font-size: 0.86rem;
+  border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brown);
+  box-shadow: 0 0 0 3px rgba(81, 75, 69, 0.14);
+}
+
+.form-check-input {
+  border-color: var(--accent);
+}
+
+.form-check-input:checked {
+  background-color: var(--dark);
+  border-color: var(--dark);
+}
+
+.form-check-input:focus {
+  border-color: var(--brown);
+  box-shadow: 0 0 0 3px rgba(81, 75, 69, 0.15);
+}
+
+/* Refined Tables Across Dashboards & Receipts */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--border);
+  color: var(--text);
+}
+
+.table > thead > tr > th {
+  background-color: var(--bg);
+  color: var(--brown);
+  font-weight: 600;
+  font-size: 0.79rem;
+  letter-spacing: 0.02em;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--soft);
+  white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+  padding: 0.9rem 0.85rem;
+  vertical-align: middle;
+}
+
+.table > tbody > tr:hover > td {
+  background-color: rgba(247, 243, 237, 0.55);
+}
+
+/* Clean Editorial Cards & Sections */
+.lama-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.22s var(--ease), box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+}
+
+.lama-card-hover:hover {
+  border-color: var(--soft);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.lama-section-beige {
+  background-color: var(--beige);
+}
+
+.lama-eyebrow {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Unified Account Quick Links & Booking Tabs */
+.lama-avatar-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--beige);
+  color: var(--brown);
+  border: 1px solid var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lama-subnav-link {
+  color: var(--brown);
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+
+.lama-subnav-link:hover {
+  background-color: var(--beige);
+  color: var(--dark);
+}
+
+.lama-tabs .nav-link {
+  color: var(--brown);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  margin-left: 6px;
+}
+
+.lama-tabs .nav-link.active {
+  background-color: var(--dark);
+  border-color: var(--dark);
+  color: var(--white);
+}
+
+/* Availability Calendar Widget */
+.lama-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.lama-cal-weekday {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.lama-cal-day {
+  border: 1px solid var(--border);
+  background-color: var(--white);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.lama-cal-day:hover:not(:disabled) {
+  background-color: var(--beige);
+  border-color: var(--accent);
+}
+
+.lama-cal-day.is-selected {
+  background-color: var(--dark);
+  border-color: var(--dark);
+  color: var(--white);
+}
+
+.lama-cal-day.is-in-range {
+  background-color: var(--beige);
+  border-color: var(--accent);
+  color: var(--dark);
+}
+
+.lama-cal-day.is-unavailable {
+  background-color: #EFE6E4;
+  border-color: #E2C7C2;
+  color: #8C4A42;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.lama-cal-day.is-past {
+  background-color: var(--bg);
+  color: #B5AEA6;
+  cursor: not-allowed;
+}
+
+.lama-cal-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+
+/* Three Smooth Horizontal SVG Wave Layers (Footer + Selective Section Transitions) */
+.lama-waves-wrapper {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  overflow: hidden;
+  pointer-events: none;
+  margin-top: 1.5rem;
+}
+
+.lama-section-waves {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lama-hero-bottom-wave {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.lama-section-waves-flip {
+  transform: scaleY(-1);
+}
+
+.lama-wave {
+  position: absolute;
+  bottom: 0;
+  left: -4%;
+  width: 108%;
+  height: 100%;
+}
+
+.lama-wave-1 {
+  animation: lamaWaveDrift 26s ease-in-out infinite alternate;
+}
+
+.lama-wave-2 {
+  animation: lamaWaveDriftReverse 32s ease-in-out infinite alternate;
+}
+
+.lama-wave-3 {
+  animation: lamaWaveDrift 38s ease-in-out infinite alternate;
+}
+
+@keyframes lamaWaveDrift {
+  0% { transform: translateX(-1%); }
+  100% { transform: translateX(1%); }
+}
+
+@keyframes lamaWaveDriftReverse {
+  0% { transform: translateX(1%); }
+  100% { transform: translateX(-1%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lama-wave-1, .lama-wave-2, .lama-wave-3 {
+    animation: none;
+  }
+}
+
+/* Full-Background Homepage Hero Extending Behind Floating Navbar */
+.lama-hero-full {
+  position: relative;
+  min-height: 670px;
+  display: flex;
+  align-items: center;
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  padding-top: 128px;
+  padding-bottom: 108px;
+}
+
+.lama-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 21, 18, 0.68) 0%,
+    rgba(24, 21, 18, 0.54) 48%,
+    rgba(24, 21, 18, 0.80) 100%
+  );
+}
+
+.lama-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.lama-hero-eyebrow {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #EAD8C3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lama-hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.35rem, 4.5vw, 3.65rem);
+  color: #FFFFFF;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  max-width: 780px;
+}
+
+.lama-hero-lead {
+  color: #F3ECE3;
+  font-size: 1.06rem;
+  line-height: 1.65;
+  max-width: 610px;
+}
+
+.lama-hero-search-card {
+  background-color: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(24, 21, 18, 0.24);
+  max-width: 820px;
+}
+
+@media (max-width: 767.98px) {
+  .lama-hero-full {
+    min-height: 560px;
+    padding-top: 104px;
+    padding-bottom: 84px;
+  }
+}
+
+/* Dark Contrasting Footer */
+.lama-footer {
+  background-color: var(--dark);
+  color: var(--soft);
+  border-top: 1px solid #3A3632;
+}
+
+.lama-footer-brand {
+  font-family: var(--font);
+  color: var(--bg);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.lama-footer-heading {
+  font-family: var(--font);
+  color: var(--bg);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.lama-footer-text {
+  color: var(--soft);
+}
+
+.lama-footer-link {
+  color: var(--soft);
+  transition: var(--transition);
+}
+
+.lama-footer-link:hover {
+  color: var(--white);
+}
+
+.lama-footer-bottom {
+  border-top: 1px solid rgba(216, 207, 194, 0.16);
+  color: #B9AFA3;
+}
+
+/* Clean Image Framing, Hover Zoom & Bootstrap Carousel Hall Gallery */
+.lama-img-wrap {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--beige);
+  border-top-left-radius: calc(var(--radius) - 1px);
+  border-top-right-radius: calc(var(--radius) - 1px);
+}
+
+.lama-img-wrap img {
+  transition: transform 0.45s var(--ease);
+}
+
+.lama-card:hover .lama-img-wrap img,
+.lama-img-wrap:hover img {
+  transform: scale(1.035);
+}
+
+.lama-hero-photo {
+  width: 100%;
+  height: 410px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius);
+  display: block;
+}
+
+.lama-card-photo {
+  width: 100%;
+  height: 238px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.lama-fav-float {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+
+.lama-fav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(37, 37, 37, 0.1);
+  color: var(--brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(37, 37, 37, 0.14);
+  transition: var(--transition);
+}
+
+.lama-fav-btn:hover {
+  background-color: var(--white);
+  transform: scale(1.06);
+}
+
+.lama-fav-btn.is-saved {
+  color: #B43832;
+}
+
+.lama-detail-photo {
+  width: 100%;
+  height: 410px;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+
+.lama-carousel-img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+
+@media (max-width: 767.98px) {
+  .lama-detail-photo,
+  .lama-carousel-img {
+    height: 270px;
+  }
+}
+
+.lama-carousel-frame {
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--dark);
+}
+
+.lama-carousel-control {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: rgba(37, 37, 37, 0.72);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.carousel-control-prev:hover .lama-carousel-control,
+.carousel-control-next:hover .lama-carousel-control {
+  background-color: var(--dark);
+}
+
+.lama-carousel-caption-bar {
+  background-color: rgba(37, 37, 37, 0.74);
+  color: #F7F3ED;
+  font-size: 0.82rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.lama-gallery-thumb-btn {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: transparent;
+  display: block;
+  width: 100%;
+  opacity: 0.76;
+  transition: var(--transition);
+}
+
+.lama-gallery-thumb-btn:hover,
+.lama-gallery-thumb-btn.is-active {
+  opacity: 1;
+  border-color: var(--brown);
+}
+
+.lama-gallery-thumb-img {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Professional Checkout Styling */
+.lama-checkout-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.lama-card-brands {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.45rem;
+  color: var(--brown);
+}
+
+.lama-input-group-icon {
+  background-color: var(--bg);
+  border-color: #dee2e6;
+  color: var(--brown);
+  min-width: 42px;
+  justify-content: center;
+}
+
+.lama-checkout-total-box {
+  background-color: var(--bg);
+  border: 1px solid var(--soft);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.lama-checkout-disclosure {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.lama-photo-caption {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Venue Map Embed */
+.lama-map-frame {
+  width: 100%;
+  height: 270px;
+  border: 0;
+  border-radius: 12px;
+  display: block;
+}
+
+/* Customer Ratings & Owner Analytics */
+.lama-star-filled {
+  color: #C7892E;
+}
+
+.lama-star-empty {
+  color: #D8CFC2;
+}
+
+.lama-analytics-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--beige);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lama-analytics-fill {
+  height: 100%;
+  background-color: var(--brown);
+  border-radius: 999px;
+}
+
+/* Owner Multi-Image Upload Preview */
+.lama-upload-preview-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lama-upload-preview-item {
+  width: 82px;
+  text-align: center;
+}
+
+.lama-upload-preview-thumb {
+  width: 82px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.lama-summary-panel {
+  position: sticky;
+  top: 96px;
+}
+
+/* Checkout Full vs Deposit Payment Option Cards */
+.lama-pay-option-card {
+  display: block;
+  background-color: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.lama-pay-option-card:hover {
+  border-color: var(--accent);
+}
+
+.lama-pay-option-card.is-selected {
+  background-color: var(--white);
+  border-color: var(--dark);
+  box-shadow: 0 6px 16px rgba(37, 37, 37, 0.08);
+}
+
+/* Clean Occasion Card Hover */
+.lama-occasion-card {
+  transition: var(--transition);
+}
+
+.lama-occasion-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.pw-rule-pass {
+  color: #198754;
+  font-weight: 600;
+}
+
+.pw-rule-pending {
+  color: var(--muted);
+}
+
+/* Independent Service Details Chevron Toggle */
+.lama-chevron-toggle {
+  transition: transform 0.25s ease;
+}
+
+button[aria-expanded="true"] .lama-chevron-toggle {
+  transform: rotate(180deg);
+}
+
+/* 6-Stage Visual Booking Progress Indicator */
+.lama-stepper {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+}
+
+.lama-stepper-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  position: relative;
+}
+
+.lama-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.lama-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 18px);
+  width: calc(100% - 28px);
+  height: 2px;
+  background-color: var(--border);
+  z-index: 0;
+}
+
+.lama-step.is-completed:not(:last-child)::after {
+  background-color: var(--brown);
+}
+
+.lama-step-circle {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--soft);
+  background-color: var(--bg);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.lama-step-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.lama-step.is-active .lama-step-circle {
+  background-color: var(--dark);
+  border-color: var(--dark);
+  color: var(--white);
+  box-shadow: 0 0 0 4px rgba(81, 75, 69, 0.16);
+}
+
+.lama-step.is-active .lama-step-label {
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.lama-step.is-completed .lama-step-circle {
+  background-color: var(--brown);
+  border-color: var(--brown);
+  color: var(--white);
+}
+
+.lama-step.is-completed .lama-step-label {
+  color: var(--brown);
+}
+
+@media (max-width: 767.98px) {
+  .lama-stepper-list {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 14px;
+  }
+  .lama-step:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* Homepage Asymmetrical Photographic Occasion Mosaic */
+.lama-occasion-tile {
+  position: relative;
+  display: block;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--dark);
+  border: 1px solid var(--border);
+}
+
+.lama-occasion-tile-lg {
+  height: 100%;
+  min-height: 416px;
+}
+
+.lama-occasion-tile-sm {
+  height: 200px;
+}
+
+.lama-occasion-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.lama-occasion-tile:hover .lama-occasion-img {
+  transform: scale(1.04);
+}
+
+.lama-occasion-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 24, 20, 0.12) 0%,
+    rgba(28, 24, 20, 0.45) 55%,
+    rgba(24, 20, 17, 0.84) 100%
+  );
+}
+
+.lama-occasion-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 20px;
+  z-index: 1;
+}
+
+.lama-occasion-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bg);
+  background-color: rgba(81, 75, 69, 0.86);
+  border: 1px solid rgba(232, 223, 211, 0.3);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+
+.lama-occasion-sub {
+  font-size: 0.78rem;
+  color: rgba(247, 243, 237, 0.84);
+}
+
+.lama-occasion-cta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #EAD8C3;
+}
+
+@media (max-width: 991.98px) {
+  .lama-occasion-tile-lg {
+    min-height: 280px;
+    height: 280px;
+  }
+}
+
+/* Homepage Soft Framed Band & Featured Hall Spotlight */
+.lama-soft-band {
+  background-color: var(--beige);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+}
+
+.lama-spotlight-media {
+  position: relative;
+}
+
+.lama-spotlight-photo {
+  width: 100%;
+  height: 390px;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+}
+
+.lama-spotlight-float-badge {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 16px;
+  box-shadow: 0 10px 24px rgba(37, 37, 37, 0.14);
+}
+
+.lama-card-photo-sm {
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+@media (max-width: 767.98px) {
+  .lama-spotlight-photo {
+    height: 260px;
+  }
+}
+
+/* Homepage Simplified 3-Step "How to Book with Lama" Flow */
+.lama-step-box {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--transition);
+}
+
+.lama-step-box:hover {
+  border-color: var(--accent);
+}
+
+.lama-step-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lama-step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--brown);
+  color: var(--white);
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lama-step-connector {
+  flex-grow: 1;
+  height: 2px;
+  background-color: var(--soft);
+  border-radius: 2px;
+}
+
+/* About & Contact Page Refinements */
+.lama-about-photo-frame {
+  position: relative;
+}
+
+.lama-about-photo-note {
+  margin-top: -22px;
+  margin-left: 18px;
+  margin-right: 18px;
+  position: relative;
+  z-index: 1;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brown);
+  box-shadow: 0 8px 20px rgba(37, 37, 37, 0.08);
+}
+
+.lama-offer-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.lama-contact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lama-contact-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lama-social-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.lama-social-btn:hover {
+  background-color: var(--dark);
+  border-color: var(--dark);
+  color: var(--white);
+}
+
+/* Frequently Asked Questions (Strictly Using Lama Palette Variables Only) */
+.lama-faq-accordion .accordion-item {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px !important;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.lama-faq-accordion .accordion-button {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--brown);
+  background-color: var(--white);
+  padding: 1rem 1.2rem;
+  box-shadow: none;
+}
+
+.lama-faq-accordion .accordion-button:hover {
+  background-color: var(--bg);
+  color: var(--dark);
+}
+
+.lama-faq-accordion .accordion-button:focus {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+.lama-faq-accordion .accordion-button:not(.collapsed) {
+  background-color: var(--beige);
+  color: var(--dark);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.lama-faq-accordion .accordion-body {
+  background-color: var(--white);
+  color: var(--muted);
+  padding: 1rem 1.2rem;
+  line-height: 1.65;
+}
+
+/* Warm Editorial Homepage & Showcase Additions */
+.lama-intro-photo {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius);
+  display: block;
+}
+
+@media (max-width: 991.98px) {
+  .lama-intro-photo {
+    height: 300px;
+  }
+}
+
+.lama-figure-caption {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 0.65rem;
+}
+
+.lama-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.35rem;
+}
+
+.lama-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.lama-stat-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.lama-spotlight-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.lama-spotlight-img {
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.5s var(--ease);
+}
+
+.lama-spotlight-card:hover .lama-spotlight-img {
+  transform: scale(1.03);
+}
+
+@media (max-width: 991.98px) {
+  .lama-spotlight-img {
+    min-height: 260px;
+    max-height: 300px;
+  }
+}
+
+/* Open Editorial 3-Step Progression (No Heavy Box Clones) */
+.lama-step-editorial {
+  border-top: 1px solid var(--soft);
+  padding-top: 1.5rem;
+}
+
+.lama-step-serif-num {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 0.85rem;
+  display: block;
+}
+
+/* Horizontal Editorial Package Split Card (Homepage & Services) */
+.lama-pkg-row {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.lama-pkg-row:hover {
+  border-color: var(--soft);
+  box-shadow: var(--shadow-md);
+}
+
+.lama-pkg-row-img {
+  width: 100%;
+  height: 100%;
+  min-height: 250px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.45s var(--ease);
+}
+
+.lama-pkg-row:hover .lama-pkg-row-img {
+  transform: scale(1.03);
+}
+
+@media (max-width: 991.98px) {
+  .lama-pkg-row-img {
+    min-height: 220px;
+    max-height: 240px;
+  }
+}
+
+/* Closing Editorial Call to Action Band */
+.lama-cta-band {
+  background-color: var(--brown);
+  color: var(--bg);
+  border-radius: var(--radius-lg);
+  padding: 3.5rem 2.5rem;
+}
+
+.lama-cta-band h2 {
+  color: var(--white);
+}
+
+.lama-cta-band p {
+  color: #E7DDD0;
+}
+
+@media (max-width: 767.98px) {
+  .lama-cta-band {
+    padding: 2.25rem 1.5rem;
+  }
+}
+
+/* Editorial Empty States */
+.lama-empty-state {
+  background-color: var(--bg);
+  border: 1px dashed var(--soft);
+  border-radius: var(--radius);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.lama-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--beige);
+  color: var(--brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+  font-size: 1.15rem;
+}
+
+/* Editorial Auth Split Visual Panel */
+.lama-auth-visual {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 100%;
+  background-color: var(--dark);
+}
+
+.lama-auth-visual img {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  object-fit: cover;
+  display: block;
+}
+
+.lama-auth-visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(24, 21, 18, 0.25) 0%, rgba(24, 21, 18, 0.82) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+  color: var(--bg);
+}
+
+.lama-auth-visual-overlay h2 {
+  color: var(--white);
+}
+
+/* Hall Details Editorial Facilities List */
+.lama-facility-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .lama-facility-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lama-facility-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(229, 220, 208, 0.65);
+}
+
+/* Services Page First Section Extending Behind Fixed Navbar */
+.lama-services-hero {
+  padding-top: 128px;
+  padding-bottom: 3.5rem;
+}
+
+.lama-services-hero-photo {
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: block;
+}
+
+@media (max-width: 991.98px) {
+  .lama-services-hero {
+    padding-top: 106px;
+    padding-bottom: 2.5rem;
+  }
+  .lama-services-hero-photo {
+    height: 220px;
+  }
+}
+
+/* Hall Owner Account: Distinct Management Dashboard vs Personal My Account Sections */
+.lama-subnav-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.lama-subnav-personal {
+  background-color: var(--white);
+  border-color: var(--accent);
+}
+
+.lama-owner-workspace {
+  background-color: var(--beige);
+  border: 1px solid var(--soft);
+  border-top: 4px solid var(--brown);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  scroll-margin-top: 96px;
+}
+
+.lama-personal-section {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  scroll-margin-top: 96px;
+}
+
+.lama-owner-workspace [id],
+.lama-personal-section [id] {
+  scroll-margin-top: 96px;
+}
+
+@media (max-width: 767.98px) {
+  .lama-owner-workspace,
+  .lama-personal-section {
+    padding: 18px;
+  }
+}
+
+/* Subtle Scroll Reveal (Zero-latency for hero; graceful fallback when reduced motion is preferred) */
+.lama-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+.lama-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lama-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Print Styling for Confirmations */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  .lama-card {
+    border-color: #cccccc;
+    box-shadow: none;
+  }
+}
