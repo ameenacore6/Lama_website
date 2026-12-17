@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Halls | Lama</title>
+</head>
+<body>
+
+    <h1>Find Your Event Hall</h1>
+    <p>Search and filter available event halls in Bahrain.</p>
+
+    <form method="GET">
+        {{ form.as_p }}
+        <button type="submit">Search Halls</button>
+        <a href="{% url 'hall_search' %}">Clear Filters</a>
+    </form>
+
+    <hr>
+
+    <h2>Available Halls</h2>
+
+    {% for hall in halls %}
+        <div>
+            <h3><a href="{% url 'hall_details' hall.pk %}">{{ hall.name }}</a></h3>
+            <p>Area: {{ hall.area }}</p>
+            <p>Price: {{ hall.price }} BHD</p>
+            <p>Capacity: {{ hall.max_capacity }} guests</p>
+            <p>Rating: {{ hall.rating_avg }}</p>
+            <p>Event Types: {{ hall.event_types|join:", " }}</p>
+            <p>Facilities: {{ hall.facilities|join:", " }}</p>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No halls match your search criteria.</p>
+    {% endfor %}
+
+</body>
+</html>

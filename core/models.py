@@ -16,6 +16,7 @@ class Hall(models.Model):
     facilities = ArrayField(models.CharField(max_length=100))
     location = models.JSONField()
     created_at = models.DateTimeField()
+    owner_id = ObjectIdField(null=True, blank=True)
 
     class Meta:
         db_table = "halls"

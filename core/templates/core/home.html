@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lama | لمة</title>
+</head>
+<body>
+
+    <h1>Welcome to Lama | لمة</h1>
+    <p>Find the perfect hall for your special event in Bahrain.</p>
+
+    <h2>Available Event Halls</h2>
+
+    {% for hall in halls %}
+        <div>
+            <h3>{{ hall.name }}</h3>
+            <p>Area: {{ hall.area }}</p>
+            <p>Price: {{ hall.price }} BHD</p>
+            <p>Capacity: {{ hall.max_capacity }} guests</p>
+            <p>Rating: {{ hall.rating_avg }}</p>
+        </div>
+        {% if user.is_authenticated %}
+    <a href="{% url 'my_bookings' %}">My Bookings</a>
+{% endif %}
+    {% empty %}
+        <p>No approved halls are currently available.</p>
+    {% endfor %}
+
+</body>
+</html>

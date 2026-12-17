@@ -1,0 +1,29 @@
+
+{% if bookings %}
+    {% for booking in bookings %}
+        <div>
+            <h3>{{ booking.booking_code }}</h3>
+
+            <p>Event Type: {{ booking.event_type }}</p>
+            <p>Event Date: {{ booking.event_date|date:"d M Y" }}</p>
+            <p>Duration: {{ booking.num_days }} day(s)</p>
+            <p>Total Price: {{ booking.total_price }} BHD</p>
+            <p>Status: {{ booking.status }}</p>
+            <p>Payment: {{ booking.payment_status }}</p>
+
+            {% if booking.payment_status == "Unpaid" %}
+                <a href="{% url 'make_payment' booking.pk %}">Pay Now</a>
+            {% endif %}
+
+            {% if booking.status == "Pending" %}
+                <form method="POST" action="{% url 'cancel_booking' booking.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Cancel Booking</button>
+                </form>
+            {% endif %}
+        </div>
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>You haven't submitted any bookings yet.</p>
+{% endif %}

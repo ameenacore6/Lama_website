@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ hall.name }} | Lama</title>
+</head>
+<body>
+
+    <h1>{{ hall.name }}</h1>
+
+    <p><strong>Area:</strong> {{ hall.area }}</p>
+    <p><strong>Price:</strong> {{ hall.price }} BHD</p>
+    <p><strong>Capacity:</strong> {{ hall.max_capacity }} guests</p>
+    <p><strong>Rating:</strong> {{ hall.rating_avg }}/5</p>
+     <a href="{% url 'create_booking' hall.pk %}"> Book This Hall</a>
+    <h2>Event Types</h2>
+    <p>{{ hall.event_types|join:", " }}</p>
+
+    <h2>Facilities</h2>
+    <ul>
+        {% for facility in hall.facilities %}
+            <li>{{ facility }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Location</h2>
+    <p>{{ hall.location.address }}</p>
+
+    <hr>
+
+    <h2>Customer Reviews</h2>
+{% if user.is_authenticated %}
+    <p><a href="{% url 'submit_review' hall.pk %}">Write a RevieW</a></p>
+{% endif %}
+    {% for review in reviews %}
+        <div>
+            <h3>{{ review.customer_name }} — {{ review.rating }}/5</h3>
+            <p>{{ review.comment }}</p>
+            <small>{{ review.created_at|date:"d M Y" }}</small>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No reviews are available for this hall yet.</p>
+    {% endfor %}
+
+    <a href="{% url 'hall_search' %}">Back to Hall Search</a>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Submitted | Lama</title>
+</head>
+<body>
+
+    <h1>Booking Request Submitted!</h1>
+
+    <p>Your booking request has been received.</p>
+
+    <p><strong>Booking Reference:</strong> {{ booking.booking_code }}</p>
+    <p><strong>Event Type:</strong> {{ booking.event_type }}</p>
+    <p><strong>Event Date:</strong> {{ booking.event_date|date:"d M Y" }}</p>
+    <p><strong>Duration:</strong> {{ booking.num_days }} day(s)</p>
+    <p><strong>Total Price:</strong> {{ booking.total_price }} BHD</p>
+    <p><strong>Status:</strong> {{ booking.status }}</p>
+
+    <a href="{% url 'home' %}">Return to Home</a>
+
+</body>
+</html>

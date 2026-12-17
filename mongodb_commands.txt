@@ -1,0 +1,494 @@
+// open mongo db shell
+mongosh
+
+// go to lama_db
+use lama_db
+
+// lama has 6 main collections that need to be created , other will be added lates using django
+
+db.createCollection("halls")
+db.createCollection("services")
+db.createCollection("bookings")
+db.createCollection("payments")
+db.createCollection("blocked_dates")
+db.createCollection("reviews")
+db.createCollection("user_profiles")
+db.createCollection("event_packages")
+db.createCollection("hall_images")
+db.createCollection("reported_issues")
+
+// verify creations
+show collections
+show dbs
+
+// refrence using object id
+// one hall has many bookings
+// one booking  has one payment 
+
+// embed
+// hall has location inside
+
+
+// populate the hall / services collection
+
+db.halls.insertOne({
+    name: "Seef Bay Pavilion", area: "Seef",
+    price: NumberDecimal("420.00"), max_capacity: NumberInt(350),
+    rating_avg: 4.8, is_featured: true,
+    approval_status: "Approved",event_types: ["Wedding", "Engagement", "Corporate Gala"],
+    facilities: ["Valet Parking", "Bridal Suite", "Stage Lighting", "Catering Prep"],
+    location: { address: "Road 2819, Seef District, Manama, Bahrain", latitude: 26.2361, longitude: 50.5335},
+     created_at: new Date()
+})
+
+// 2. insertMany the remaining four halls
+
+db.halls.insertMany([
+    {
+        name: "Riffa Royal Hall", area: "Riffa",
+        price: NumberDecimal("350.00"),
+        max_capacity: NumberInt(250), rating_avg: 4.5,
+        is_featured: true,
+        approval_status: "Approved", event_types: ["Wedding", "Engagement"],
+        facilities: ["Parking", "Stage Lighting", "Catering"],
+        location: { address: "Riffa, Southern Governorate, Bahrain", latitude: 26.1290, longitude: 50.5550 },
+        created_at: new Date()
+    },
+    {
+        name: "Manama Grand Ballroom",
+        area: "Manama", price: NumberDecimal("600.00"), max_capacity: NumberInt(500),
+        rating_avg: 4.9,is_featured: true,
+        approval_status: "Approved",
+        event_types: ["Wedding", "Corporate Gala"],
+        facilities: ["Valet Parking", "Bridal Suite", "Sound System"],
+        location: { address: "Manama, Capital Governorate, Bahrain", latitude: 26.2285,longitude: 50.5860 },
+        created_at: new Date()
+    },
+    {
+        name: "Muharraq Pearl Hall",
+        area: "Muharraq",price: NumberDecimal("280.00"),
+        max_capacity: NumberInt(200),
+        rating_avg: 4.3, is_featured: false,
+        approval_status: "Approved",
+        event_types: ["Engagement", "Birthday"],
+        facilities: ["Parking", "Sound System"],
+        location: { address: "Muharraq, Bahrain", latitude: 26.2572, longitude: 50.6119 },
+        created_at: new Date()
+    },
+    {
+        name: "Hamad Town Celebration Hall",
+        area: "Hamad Town", price: NumberDecimal("320.00"),
+        max_capacity: NumberInt(300),
+        rating_avg: 4.6,
+        is_featured: false,approval_status: "Approved",
+        event_types: ["Wedding", "Birthday", "Corporate Gala"],
+        facilities: ["Parking", "Bridal Suite", "Catering Prep"],
+        location: { address: "Hamad Town, Northern Governorate, Bahrain",latitude: 26.1154,longitude: 50.5069},
+        created_at: new Date()
+    },
+     {
+|         name: "Isa Town Garden Hall",
+|         area: "Isa Town", price: NumberDecimal("280.00"),
+|         max_capacity: NumberInt(200), is_featured: false,
+|         approval_status: "Approved",
+|         event_types: ["Wedding", "Engagement", "Birthday"],
+|         facilities: ["Parking", "Garden Area", "Catering"],
+|         location: {address: "Isa Town, Southern Governorate, Bahrain",longitude: 50.5470 }, created_at: new Date()
+|     },
+|     {
+|         name: "Budaiya Royal Garden", area: "Budaiya",
+|         price: NumberDecimal("500.00"), max_capacity: NumberInt(400),
+|         rating_avg: 4.7,is_featured: true,
+|         approval_status: "Approved",
+|         event_types: ["Wedding", "Corporate Gala", "Engagement"],
+|         facilities: ["Valet Parking", "Garden Area", "Bridal Suite", "Stage Lighting"],
+|         location: {address: "Budaiya, Northern Governorate, Bahrain", latitude: 26.2180,longitude: 50.4770}, created_at: new Date()
+|     },
+|     {
+|         name: "Zallaq Sunset Ballroom",
+|         area: "Zallaq",price: NumberDecimal("380.00"),
+|         max_capacity: NumberInt(280),
+|         rating_avg: 4.4, is_featured: false,
+|         approval_status: "Approved",
+|         event_types: ["Wedding", "Birthday", "Corporate Gala"],
+|         facilities: ["Parking", "Sound System", "Catering Prep", "Stage Lighting"],
+|         location: {address: "Zallaq, Southern Governorate, Bahrain",latitude: 26.0320,longitude: 50.4900},created_at: new Date()
+|     },{
+    name: "Amwaj Island Grand Hall", area: "Amwaj Islands",
+    price: NumberDecimal("550.00"), max_capacity: NumberInt(450),
+    rating_avg: 4.8, is_featured: true,
+    approval_status: "Approved",
+    event_types: ["Wedding", "Engagement", "Corporate Gala"],
+    facilities: ["Valet Parking", "Sea View", "Bridal Suite", "Stage Lighting"],
+    location: {
+        address: "Amwaj Islands, Muharraq, Bahrain",
+        latitude: 26.2870, longitude: 50.6640
+    },
+    created_at: new Date()
+}, {
+        name: "Saar Elegance Hall", area: "Saar",
+        price: NumberDecimal("400.00"), max_capacity: NumberInt(300),
+        rating_avg: 4.5, is_featured: true,
+        approval_status: "Approved",
+        event_types: ["Wedding", "Engagement", "Birthday"],
+        facilities: ["Parking", "Bridal Suite", "Catering", "Sound System"],
+        location: {
+            address: "Saar, Northern Governorate, Bahrain",
+            latitude: 26.2070, longitude: 50.4900
+        },
+        created_at: new Date()
+    },
+    {
+        name: "Juffair Celebration Palace", area: "Juffair",
+        price: NumberDecimal("480.00"), max_capacity: NumberInt(380),
+        rating_avg: 4.7, is_featured: true,
+        approval_status: "Approved",
+        event_types: ["Wedding", "Corporate Gala", "Engagement"],
+        facilities: ["Valet Parking", "Stage Lighting", "Sound System", "Catering Prep"],
+        location: {
+            address: "Juffair, Manama, Bahrain",
+            latitude: 26.2180, longitude: 50.6090
+        },
+        created_at: new Date()
+    },
+    {
+        name: "A'ali Heritage Hall", area: "A'ali",
+        price: NumberDecimal("250.00"), max_capacity: NumberInt(180),
+        rating_avg: 4.2, is_featured: false,
+        approval_status: "Approved",
+        event_types: ["Engagement", "Birthday", "Wedding"],
+        facilities: ["Parking", "Garden Area", "Catering"],
+        location: {
+            address: "A'ali, Northern Governorate, Bahrain",
+            latitude: 26.1510, longitude: 50.5260
+        },
+        created_at: new Date()
+    },
+    {
+        name: "Diyar Al Muharraq Waterfront Hall", area: "Diyar Al Muharraq",
+        price: NumberDecimal("650.00"), max_capacity: NumberInt(550),
+        rating_avg: 4.9, is_featured: true,
+        approval_status: "Approved",
+        event_types: ["Wedding", "Corporate Gala", "Engagement"],
+        facilities: ["Sea View", "Valet Parking", "Bridal Suite", "Stage Lighting", "Sound System"],
+        location: {
+            address: "Diyar Al Muharraq, Muharraq, Bahrain",
+            latitude: 26.2910, longitude: 50.6330
+        },
+        created_at: new Date()
+    }
+])
+
+// Insertl services
+db.services.insertMany([
+    {
+        name: "Professional Photography",category: "Photography",
+        price: NumberDecimal("80.00"),description: "Professional event photography service.", is_available: true
+    },
+    {
+        name: "Event Catering", category: "Catering",
+        price: NumberDecimal("120.00"), description: "Food and beverage catering for events.", is_available: true
+    },{
+        name: "Floral Decoration", category: "Decoration", price: NumberDecimal("65.00"),
+        description: "Floral arrangements and venue decorations for events.",is_available: true
+    },
+    {
+        name: "DJ and Entertainment",category: "Entertainment",
+        price: NumberDecimal("90.00"), description: "Music, DJ and entertainment services for events.", is_available: true
+    }
+])
+
+// Verify inserted records
+db.halls.countDocuments()
+db.services.countDocuments()
+
+// Display all halls and services
+db.halls.find()
+db.services.find()
+
+
+
+// Retrieve the ObjectIds of the three halls.
+const seef = db.halls.findOne({ name: "Seef Bay Pavilion" })
+const riffa = db.halls.findOne({ name: "Riffa Royal Hall" })
+const manama = db.halls.findOne({ name: "Manama Grand Ballroom" })
+
+// Insert three customer bookings.
+// hall_id references the selected hall.
+
+const bookingInsert = db.bookings.insertMany([
+    {
+        booking_code: "LAMA-2027-001", hall_id: seef._id, customer_name: "Mariam Yusuf",
+        event_type: "Wedding", event_date: ISODate("2027-01-10T00:00:00Z"),
+        num_days: NumberInt(1), total_price: NumberDecimal("450.00"),
+        status: "Confirmed", payment_status: "Paid"
+    },
+    {
+        booking_code: "LAMA-2027-002", hall_id: riffa._id,customer_name: "Ahmed Hassan",
+        event_type: "Engagement",event_date: ISODate("2027-01-17T00:00:00Z"),
+        num_days: NumberInt(1), total_price: NumberDecimal("350.00"),
+        status: "Confirmed",payment_status: "Paid"
+    },
+    {
+        booking_code: "LAMA-2027-003", hall_id: manama._id, customer_name: "Noor Ali",
+        event_type: "Corporate Gala",event_date: ISODate("2027-01-24T00:00:00Z"),
+        num_days: NumberInt(1),total_price: NumberDecimal("600.00"),
+        status: "Confirmed", payment_status: "Paid"
+    }
+])
+
+// Verify the three bookings.
+db.bookings.find()
+db.bookings.countDocuments()
+
+// Insert one payment for each booking.
+// booking_id references the corresponding booking's ObjectId.
+
+db.payments.insertMany([
+    {
+        booking_id: bookingInsert.insertedIds[0], booking_reference: "LAMA-2027-001",
+        payer_name: "Mariam Yusuf", amount: NumberDecimal("450.00"),
+        payment_method: "BenefitPay", payment_status: "Paid", payment_date: new Date()
+    },
+    {
+        booking_id: bookingInsert.insertedIds[1], booking_reference: "LAMA-2027-002",
+        payer_name: "Ahmed Hassan",amount: NumberDecimal("350.00"),
+        payment_method: "Credit Card", payment_status: "Paid", payment_date: new Date()
+    },
+    {
+        booking_id: bookingInsert.insertedIds[2], booking_reference: "LAMA-2027-003",
+        payer_name: "Noor Ali",amount: NumberDecimal("600.00"),
+        payment_method: "BenefitPay",payment_status: "Paid", payment_date: new Date()
+    }
+])
+
+// Verify the three payments.
+db.payments.find()
+db.payments.countDocuments()
+
+// Insert three unavailable dates for different halls.
+// hall_id points to  which hall has the blocked date.
+
+db.blocked_dates.insertMany([
+    {
+        hall_id: seef._id, blocked_date: ISODate("2027-01-05T00:00:00Z"), reason: "Private Event"
+    },
+    {
+        hall_id: riffa._id, blocked_date: ISODate("2027-01-08T00:00:00Z"), reason: "Maintenance"
+    },
+    {
+        hall_id: manama._id,blocked_date: ISODate("2027-01-15T00:00:00Z"),reason: "Private Event"
+    }
+])
+
+// Verify blocked dates.
+db.blocked_dates.find()
+db.blocked_dates.countDocuments()
+
+
+// Insert three customer reviews.
+// hall_id  points to the hall being reviewed.
+
+db.reviews.insertMany([
+    {
+        hall_id: seef._id,
+        customer_name: "Fatima Ahmed",rating: NumberInt(5),
+        comment: "Beautiful venue with excellent facilities.", created_at: new Date()
+    },
+    {
+        hall_id: riffa._id,
+        customer_name: "Khalid Mohammed", rating: NumberInt(4),
+        comment: "Great location and friendly staff.",created_at: new Date()
+    },
+    {
+        hall_id: manama._id,
+        customer_name: "Layla Hassan", rating: NumberInt(5),
+        comment: "Spacious ballroom and excellent service.", created_at: new Date()
+    }
+])
+
+// Verify reviews.
+db.reviews.find()
+db.reviews.countDocuments()
+
+db.event_packages.insertMany([
+    {
+        name: "Wedding Essentials", description: "A complete package for wedding celebrations.",price: NumberDecimal("240.00"),
+        included_services: ["Professional Photography","Event Catering","Floral Decoration"], is_available: true
+    },
+    {
+        name: "Corporate Event Package",description: "Essential services for corporate events.", price: NumberDecimal("210.00"),
+        included_services: [ "Professional Photography","Event Catering","DJ and Entertainment"], is_available: true
+    },
+    {
+        name: "Celebration Package", description: "A package for birthdays and engagement celebrations.", price: NumberDecimal("155.00"),
+        included_services: [ "Floral Decoration", "DJ and Entertainment" ], is_available: true
+    }
+])
+
+
+db.reported_issues.insertMany([
+    {
+        reporter_name: "Sara Mohammed", reporter_email: "sara@example.com", subject: "Incorrect hall information",
+        description: "The listed hall facilities do not match the information provided by the venue.",hall_id: ObjectId("6b22ed8371eef6332b27dac7"),
+        status: "Open", created_at: new Date()
+    },
+    {
+        reporter_name: "Omar Khalid", reporter_email: "omar@example.com",
+        subject: "Booking page issue", description: "The booking page did not display the selected event date correctly.", hall_id: null,
+        status: "In Progress",created_at: new Date()
+    },
+    {
+        reporter_name: "Mariam Yusuf", reporter_email: "mariam@example.com", subject: "Hall photo concern",
+        description: "One of the displayed hall photos appears outdated.",hall_id: ObjectId("6b22eda871eef6332b27dac8"),
+        status: "Resolved", created_at: new Date()
+    }
+])
+
+
+db.hall_images.insertMany([
+    {
+        hall_id: ObjectId("6b22ed8371eef6332b27dac7"), image_path: "halls/seef-bay-pavilion-1.jpg",
+        alt_text: "Main event area at Seef Bay Pavilion",
+        is_primary: true,uploaded_at: new Date()
+    },
+    {
+        hall_id: ObjectId("6b22eda871eef6332b27dac8"), image_path: "halls/riffa-royal-hall-1.jpg",
+        alt_text: "Interior of Riffa Royal Hall",
+        is_primary: true, uploaded_at: new Date()
+    },
+    {
+        hall_id: ObjectId("6b22eda871eef6332b27dac9"),image_path: "halls/manama-grand-ballroom-1.jpg",
+        alt_text: "Main ballroom at Manama Grand Ballroom",
+        is_primary: true,uploaded_at: new Date()
+    }
+])
+
+db.hall_images.find()
+
+
+// now we will do READ operations like find 
+
+
+// Display all approved halls (Explore Halls page)
+// It represents the Explore Halls page, where customers browse available halls
+
+db.halls.find({ approval_status: "Approved" })
+
+// Find halls in Seef (Location filter)
+//It represents the location filter customers can use when searching for halls.
+
+db.halls.find({area: "Seef",approval_status: "Approved"})
+
+// Find halls within a budget of 400 BHD (Price filter)
+// It represents the maximum budget filter on the Explore Halls page.
+
+db.halls.find({price: { $lte: NumberDecimal("400.00") },approval_status: "Approved"})
+
+// 4. Find halls suitable for at least 300 guests
+// It represents the minimum guest capacity filter customers can use when searching.
+
+db.halls.find({max_capacity: { $gte: NumberInt(300) }, approval_status: "Approved"})
+
+//  Display one hall's details 
+// This represents the Hall Details page, where customers view information about a selected hall.
+
+db.halls.findOne({  _id: ObjectId('6b22eda871eef6332b27dac9')})
+
+// Display all available services (Services section)
+// It represents the Services section of the Lama website.
+
+db.services.find({ is_available: true })
+
+
+
+
+
+
+// now update stuff
+
+
+// updating hall price 
+db.halls.updateOne( { name: "Seef Bay Pavilion" }, { $set: { price: NumberDecimal("450.00") } })
+db.halls.findOne({ name: "Seef Bay Pavilion" },{ name: 1, price: 1 })
+
+// temporary updating services to un avaialabe 
+
+db.services.updateMany({ is_available: true },{ $set: { is_available: false } })
+db.services.find({}, { name: 1, is_available: 1 })
+db.services.updateMany({ is_available: false },{ $set: { is_available: true } })
+
+// replace hall information
+db.halls.replaceOne(
+    { name: "Muharraq Pearl Hall" },
+    {
+        name: "Muharraq Pearl Hall", area: "Muharraq",
+        price: NumberDecimal("300.00"),max_capacity: NumberInt(220),
+        rating_avg: 4.3, is_featured: true,
+        approval_status: "Approved",
+        event_types: ["Engagement", "Birthday", "Wedding"], 
+        facilities: ["Parking", "Sound System", "Catering"],
+        location: {address: "Muharraq, Bahrain", latitude: 26.2572, longitude: 50.6119},
+        created_at: new Date()
+    }
+)
+db.halls.findOne({ name: "Muharraq Pearl Hall" })
+
+
+//delete stuff
+
+
+// Delete the discontinued service.
+
+db.services.deleteOne({ name: "Old Decoration Package"})
+db.services.findOne({name: "Old Decoration Package"})
+
+
+
+// Delete both cancelled bookings.
+
+db.bookings.deleteMany({ customer_name: { $in: ["Ahmed Al Khalifa", "Sara Mohammed"] }})
+db.bookings.countDocuments({customer_name: { $in: ["Ahmed Al Khalifa", "Sara Mohammed"] }})
+
+
+
+
+
+// now im verfying relationships
+
+
+//one to many one hall many booking
+db.bookings.find( { hall_id: ObjectId("6b22ed8371eef6332b27dac7") },
+ { booking_code: 1, customer_name: 1, hall_id: 1 })
+
+ // one to one one booking = one payment
+ db.payments.find({ booking_id: ObjectId("6b22f7cb71eef6332b27dad9") })
+
+
+
+//analysis
+
+ // Check performance when searching for approved halls in Seef by price
+
+ db.halls.find({ approval_status: "Approved", area: "Seef"}).sort({ price: 1 }).explain("executionStats")
+ //MongoDB scanned all five hall documents to find the approved hall in Seef. It then performed a separate in-memory sort by price because no suitable index existed.
+
+
+ // Find confirmed bookings for Seef Bay Pavilion on 10 January 2027
+db.bookings.find({
+    hall_id: ObjectId("6b22ed8371eef6332b27dac7"), status: "Confirmed", event_date: ISODate("2027-01-10T00:00:00Z")}).explain("executionStats")
+
+
+
+// creating indexes
+//  Support searching approved halls by area and sorting by price
+db.halls.createIndex({ approval_status: 1, area: 1, price: 1 },
+    { name: "idx_halls_status_area_price" })
+
+// Support searching bookings by hall, status and event date
+db.bookings.createIndex( { hall_id: 1, status: 1, event_date: 1 }, 
+{ name: "idx_bookings_hall_status_date" })
+
+// Improve searches for available services by category and price.
+db.services.createIndex({ is_available: 1, category: 1, price: 1 },
+    { name: "idx_services_availability_category_price" })

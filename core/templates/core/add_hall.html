@@ -1,0 +1,23 @@
+
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Add a New Hall</h2>
+    <p>Submit your hall details for admin approval.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            Submit Hall
+        </button>
+
+        <a href="{% url 'owner_dashboard' %}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,225 @@
+
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Hall Owner Dashboard</h2>
+            <p class="text-muted">Welcome, {{ request.user.username }}!</p>
+        </div>
+        <a href="{% url 'add_hall' %}" class="btn btn-primary">
+            Add New Hall
+        </a>
+    </div>
+
+    {% for message in messages %}
+        <div class="alert alert-info">{{ message }}</div>
+    {% endfor %}
+
+    <!-- Dashboard statistics -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h6>Total Halls</h6>
+                <h3>{{ total_halls }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h6>Pending Halls</h6>
+                <h3>{{ pending_halls }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h6>Approved Halls</h6>
+                <h3>{{ approved_halls }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h6>Total Bookings</h6>
+                <h3>{{ total_bookings }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h6>Upcoming Bookings</h6>
+                <h3>{{ upcoming_bookings }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- My halls -->
+    <h4>My Halls</h4>
+    {% if halls %}
+        <div class="row">
+            {% for hall in halls %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card p-3 h-100">
+                        <h5>{{ hall.name }}</h5>
+                        <p class="mb-1">Area: {{ hall.area }}</p>
+                        <p class="mb-1">Price: {{ hall.price }} BHD</p>
+                        <p class="mb-1">Capacity: {{ hall.max_capacity }}</p>
+                        <p>Status: <strong>{{ hall.approval_status }}</strong></p>
+
+                        <div class="mt-auto">
+                            <a href="{% url 'edit_hall' hall.pk %}"
+                               class="btn btn-outline-primary btn-sm">
+                                Edit Hall
+                            </a>
+                            <a href="{% url 'manage_hall_gallery' hall.pk %}"
+                               class="btn btn-outline-secondary btn-sm">
+                                Manage Gallery
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>You have not added any halls yet.</p>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <!-- Bookings -->
+    <h4>My Bookings</h4>
+    {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Booking Code</th>
+                        <th>Customer</th>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Days</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.booking_code }}</td>
+                            <td>{{ booking.customer_name }}</td>
+                            <td>{{ booking.event_type }}</td>
+                            <td>{{ booking.event_date|date:"d M Y" }}</td>
+                            <td>{{ booking.num_days }}</td>
+                            <td>{{ booking.total_price }} BHD</td>
+                            <td>{{ booking.status }}</td>
+                            <td>{{ booking.payment_status }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No bookings have been made for your halls yet.</p>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <!-- Payment history -->
+    <h4>Payment History</h4>
+    {% if payments %}
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Booking Reference</th>
+                        <th>Payer</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.booking_reference }}</td>
+                            <td>{{ payment.payer_name }}</td>
+                            <td>{{ payment.amount }} BHD</td>
+                            <td>{{ payment.payment_method }}</td>
+                            <td>{{ payment.payment_status }}</td>
+                            <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No payment records yet.</p>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <!-- Availability -->
+    <h4>Manage Hall Availability</h4>
+    <p class="text-muted">Block dates when your halls are unavailable.</p>
+
+    <form method="POST" action="{% url 'block_hall_date' %}">
+        {% csrf_token %}
+        {{ blocked_form.as_p }}
+        <button type="submit" class="btn btn-primary">
+            Block Date
+        </button>
+    </form>
+
+    <h5 class="mt-4">Existing Blocked Dates</h5>
+    {% if blocked_dates %}
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Hall ID</th>
+                        <th>Date</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for blocked in blocked_dates %}
+                        <tr>
+                            <td>{{ blocked.hall_id }}</td>
+                            <td>{{ blocked.blocked_date|date:"d M Y" }}</td>
+                            <td>{{ blocked.reason }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'remove_blocked_date' blocked.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No blocked dates yet.</p>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <!-- Business profile -->
+    <h4>Business Profile</h4>
+    <p><strong>Business Name:</strong> {{ profile.business_name|default:"Not provided" }}</p>
+    <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
+    <p><strong>Primary Area:</strong> {{ profile.primary_area|default:"Not provided" }}</p>
+
+    <a href="{% url 'edit_business_profile' %}"
+       class="btn btn-outline-primary">
+        Edit Business Profile
+    </a>
+
+</div>
+{% endblock %}
