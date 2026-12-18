@@ -1,202 +1,257 @@
+
 {% extends "core/base.html" %}
 {% load static %}
+
 {% block title %}My Bookings | Lama | لمة{% endblock %}
 
 {% block content %}
-  <!-- Page Header -->
+
 <!-- Page Header -->
-  <section class="lama-hero-full" style="margin-top: -86px; min-height: 360px; padding-top: 120px; padding-bottom: 84px; position: relative; overflow: hidden;">
+<section class="lama-hero-full" style="margin-top: -86px; min-height: 360px; padding-top: 120px; padding-bottom: 84px; position: relative; overflow: hidden;">
     <img src="{% static 'core/images/halls/aali-heritage-hall-03.jpg' %}" alt="" class="video-hero-background" aria-hidden="true">
     <div class="lama-hero-overlay" style="z-index: 1;" aria-hidden="true"></div>
 
     <div class="container lama-hero-content" style="z-index: 2;">
-      <nav aria-label="Breadcrumb" class="mb-3 small">
-        <div class="d-flex flex-wrap align-items-center gap-2 text-white-50">
-          <a href="{% url 'home' %}" class="text-white-50 text-decoration-none">Home</a>
-          <span aria-hidden="true">/</span>
-          <span class="text-white fw-semibold">My Bookings</span>
-        </div>
-      </nav>
+        <nav aria-label="Breadcrumb" class="mb-3 small">
+            <div class="d-flex flex-wrap align-items-center gap-2 text-white-50">
+                <a href="{% url 'home' %}" class="text-white-50 text-decoration-none">Home</a>
+                <span aria-hidden="true">/</span>
+                <span class="text-white fw-semibold">My Bookings</span>
+            </div>
+        </nav>
 
-      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-        <div>
-          <span class="lama-hero-eyebrow mb-2">Customer Account</span>
-          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 4vw, 2.85rem);">My Bookings</h1>
-          <p class="lama-hero-lead mb-0">
-            Track your confirmed reservations, payment details, cancellations, and post-event reviews.
-          </p>
-        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="lama-hero-eyebrow mb-2">Customer Account</span>
+                <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 4vw, 2.85rem);">My Bookings</h1>
+                <p class="lama-hero-lead mb-0">
+                    Track your confirmed reservations, payment details, cancellations, and post-event reviews.
+                </p>
+            </div>
 
-        <div class="d-flex flex-wrap gap-2">
-          <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-nav-cream text-nowrap">
-            <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
-          </a>
-          <a href="{% url 'home' %}" class="btn btn-sm btn-lama-nav-outline text-nowrap">
-            Back to Home
-          </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-nav-cream text-nowrap">
+                    <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-sm btn-lama-nav-outline text-nowrap">
+                    Back to Home
+                </a>
+            </div>
         </div>
-      </div>
     </div>
 
     <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
-      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path
-          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
-          fill="#F7F3ED">
-        </path>
-      </svg>
+        <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <path d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z" fill="#F7F3ED"></path>
+        </svg>
     </div>
-  </section>
+</section>
 
-  <!-- Bookings List -->
-  <section class="py-5">
+<!-- Bookings List -->
+<section class="py-5">
     <div class="container">
-      {% if bookings %}
-        <div class="d-grid gap-4">
-          {% for booking in bookings %}
-            <article class="lama-card overflow-hidden">
-              <!-- Booking Card Top Bar -->
-              <div class="p-4 bg-cream border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                  <span class="small text-muted-lama d-block">Booking Reference</span>
-                  <h2 class="h5 mb-0 text-dark-lama lama-num">{{ booking.booking_code }}</h2>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  {% if booking.status == "Confirmed" %}
-                    <span class="lama-status lama-status-confirmed">
-                      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>Confirmed
-                    </span>
-                  {% elif booking.status == "Cancelled" %}
-                    <span class="lama-status lama-status-cancelled">
-                      <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Cancelled
-                    </span>
-                  {% elif booking.status == "Completed" %}
-                    <span class="lama-status lama-status-confirmed">
-                      <i class="fa-solid fa-award" aria-hidden="true"></i>Completed
-                    </span>
-                  {% else %}
-                    <span class="lama-status lama-status-pending">{{ booking.status }}</span>
-                  {% endif %}
-                </div>
-              </div>
 
-              <!-- Booking Card Body -->
-              <div class="p-4">
-                <div class="row g-4">
-                  <!-- Event Details Column -->
-                  <div class="col-lg-6">
-                    <h3 class="h6 text-brown-lama mb-3">Event Details</h3>
-                    <div class="d-grid gap-2 small">
-                      <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-muted-lama">Event Type</span>
-                        <strong class="text-dark-lama">{{ booking.event_type }}</strong>
-                      </div>
-                      <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-muted-lama">Event Date</span>
-                        <strong class="text-dark-lama lama-num">{{ booking.event_date|date:"d M Y" }}</strong>
-                      </div>
-                      <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-muted-lama">Duration</span>
-                        <strong class="text-dark-lama lama-num">{{ booking.num_days }} day{{ booking.num_days|pluralize }}</strong>
-                      </div>
-                      <div class="d-flex justify-content-between py-2">
-                        <span class="text-muted-lama">Total Price</span>
-                        <strong class="text-dark-lama lama-num">{{ booking.total_price }} BHD</strong>
-                      </div>
-                    </div>
-                  </div>
+        {% if bookings %}
 
-                  <!-- Payment Information Column -->
-                  <div class="col-lg-6">
-                    <h3 class="h6 text-brown-lama mb-3">Payment Information</h3>
-                    <div class="d-grid gap-2 small">
-                      <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-muted-lama">Payment Status</span>
-                        <strong class="text-dark-lama">{{ booking.payment_status }}</strong>
-                      </div>
-                      {% if booking.payment_record %}
-                        <div class="d-flex justify-content-between py-2 border-bottom">
-                          <span class="text-muted-lama">Payment Method</span>
-                          <strong class="text-dark-lama">{{ booking.payment_record.payment_method }}</strong>
+            <div class="d-grid gap-4">
+
+                {% for booking in bookings %}
+
+                    <article class="lama-card overflow-hidden">
+
+                        <!-- Booking Card Top Bar -->
+                        <div class="p-4 bg-cream border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                            <div>
+                                <span class="small text-muted-lama d-block">Booking Reference</span>
+                                <h2 class="h5 mb-0 text-dark-lama lama-num">{{ booking.booking_code }}</h2>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+
+                                {% if booking.status == "Completed" %}
+                                    <span class="lama-status lama-status-confirmed">
+                                        <i class="fa-solid fa-award" aria-hidden="true"></i>Completed
+                                    </span>
+
+                                {% elif booking.status == "Confirmed" %}
+                                    <span class="lama-status lama-status-confirmed">
+                                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>Confirmed
+                                    </span>
+
+                                {% elif booking.status == "Cancelled" %}
+                                    <span class="lama-status lama-status-cancelled">
+                                        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Cancelled
+                                    </span>
+
+                                {% else %}
+                                    <span class="lama-status lama-status-pending">{{ booking.status }}</span>
+                                {% endif %}
+
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between py-2 border-bottom">
-                          <span class="text-muted-lama">Amount Paid</span>
-                          <strong class="text-dark-lama lama-num">{{ booking.payment_record.amount }} BHD</strong>
+
+                        <!-- Booking Card Body -->
+                        <div class="p-4">
+
+                            <div class="row g-4">
+
+                                <!-- Event Details Column -->
+                                <div class="col-lg-6">
+                                    <h3 class="h6 text-brown-lama mb-3">Event Details</h3>
+
+                                    <div class="d-grid gap-2 small">
+
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted-lama">Event Type</span>
+                                            <strong class="text-dark-lama">{{ booking.event_type }}</strong>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted-lama">Event Date</span>
+                                            <strong class="text-dark-lama lama-num">{{ booking.event_date|date:"d M Y" }}</strong>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted-lama">Duration</span>
+                                            <strong class="text-dark-lama lama-num">{{ booking.num_days }} day{{ booking.num_days|pluralize }}</strong>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between py-2">
+                                            <span class="text-muted-lama">Total Price</span>
+                                            <strong class="text-dark-lama lama-num">{{ booking.total_price }} BHD</strong>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <!-- Payment Information Column -->
+                                <div class="col-lg-6">
+                                    <h3 class="h6 text-brown-lama mb-3">Payment Information</h3>
+
+                                    <div class="d-grid gap-2 small">
+
+                                        <div class="d-flex justify-content-between py-2 border-bottom">
+                                            <span class="text-muted-lama">Payment Status</span>
+                                            <strong class="text-dark-lama">{{ booking.payment_status }}</strong>
+                                        </div>
+
+                                        {% if booking.payment_record %}
+
+                                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                                <span class="text-muted-lama">Payment Method</span>
+                                                <strong class="text-dark-lama">{{ booking.payment_record.payment_method }}</strong>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                                <span class="text-muted-lama">Amount Paid</span>
+                                                <strong class="text-dark-lama lama-num">{{ booking.payment_record.amount }} BHD</strong>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between py-2">
+                                                <span class="text-muted-lama">Payment Date</span>
+                                                <strong class="text-dark-lama lama-num">{{ booking.payment_record.payment_date|date:"d M Y, H:i" }}</strong>
+                                            </div>
+
+                                        {% else %}
+
+                                            <p class="small text-muted-lama mb-0 py-2">
+                                                No payment record available.
+                                            </p>
+
+                                        {% endif %}
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Actions Footer -->
+                            {% if booking.payment_status == "Paid" and booking.status != "Cancelled" %}
+
+                                <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+
+                                        <a href="{% url 'booking_success' booking.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                                            <i class="fa-solid fa-receipt me-1" aria-hidden="true"></i>
+                                            View Receipt
+                                        </a>
+
+                                        {% if booking.has_review %}
+
+                                            <span class="lama-status lama-status-confirmed">
+                                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                                Review Submitted
+                                            </span>
+
+                                        {% elif booking.can_review %}
+
+                                            <a href="{% url 'submit_review' booking.hall_id %}?booking_id={{ booking.pk }}" class="btn btn-sm btn-lama-dark text-nowrap">
+                                                <i class="fa-regular fa-star me-1" aria-hidden="true"></i>
+                                                Write a Review
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    {% if booking.status == "Confirmed" %}
+
+                                        <form method="POST"
+                                              action="{% url 'cancel_booking' booking.pk %}"
+                                              data-confirm-form
+                                              data-confirm-title="Cancel Booking"
+                                              data-confirm-message="Are you sure you want to cancel booking {{ booking.booking_code }}?"
+                                              data-confirm-warning="Please note that payments are non-refundable once cancelled."
+                                              data-confirm-btn="Yes, Cancel Booking"
+                                              class="m-0">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="btn btn-sm btn-lama-danger-outline text-nowrap">
+                                                <i class="fa-solid fa-ban me-1" aria-hidden="true"></i>
+                                                Cancel Booking
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% endif %}
+
                         </div>
-                        <div class="d-flex justify-content-between py-2">
-                          <span class="text-muted-lama">Payment Date</span>
-                          <strong class="text-dark-lama lama-num">{{ booking.payment_record.payment_date|date:"d M Y, H:i" }}</strong>
-                        </div>
-                      {% else %}
-                        <p class="small text-muted-lama mb-0 py-2">No payment record available.</p>
-                      {% endif %}
-                    </div>
-                  </div>
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="lama-empty-state my-3">
+
+                <div class="lama-empty-icon">
+                    <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
                 </div>
 
-                <!-- Actions Footer -->
-                {% if booking.status == "Confirmed" and booking.payment_status == "Paid" or booking.status == "Completed" and booking.payment_status == "Paid" %}
-                  <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                      <a href="{% url 'booking_success' booking.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
-                        <i class="fa-solid fa-receipt me-1" aria-hidden="true"></i>View Receipt
-                      </a>
-                      {% if booking.status == "Completed" and booking.payment_status == "Paid" %}
-                        {% if not booking.has_review %}
-                          <a href="{% url 'submit_review' booking.hall_id %}?booking_id={{ booking.id }}" class="btn btn-sm btn-lama-dark text-nowrap">
-                            <i class="fa-regular fa-star me-1" aria-hidden="true"></i>Write a Review
-                          </a>
-                        {% else %}
-                          <span class="lama-status lama-status-confirmed">
-                            <i class="fa-solid fa-check" aria-hidden="true"></i>Review Submitted
-                          </span>
-                        {% endif %}
-                      {% endif %}
-                    </div>
+                <h2 class="h5 mb-2">No Bookings Yet</h2>
 
-                   {% if booking.has_review %}
-    <span class="lama-status lama-status-confirmed">
-        <i class="fa-solid fa-check" aria-hidden="true"></i>Review Submitted
-    </span>
-{% elif booking.can_review %}
-    <a href="{% url 'submit_review' booking.hall_id %}?booking_id={{ booking.id }}" class="btn btn-sm btn-lama-dark text-nowrap">
-        <i class="fa-regular fa-star me-1" aria-hidden="true"></i>Write a Review
-    </a>
-{% endif %}
-                      <form method="POST"
-                            action="{% url 'cancel_booking' booking.pk %}"
-                            data-confirm-form
-                            data-confirm-title="Cancel Booking"
-                            data-confirm-message="Are you sure you want to cancel booking {{ booking.booking_code }}?"
-                            data-confirm-warning="Please note that payments are non-refundable once cancelled."
-                            data-confirm-btn="Yes, Cancel Booking"
-                            class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-lama-danger-outline text-nowrap">
-                          <i class="fa-solid fa-ban me-1" aria-hidden="true"></i>Cancel Booking
-                        </button>
-                      </form>
-                    {% endif %}
-                  </div>
-            
-              </div>
-            </article>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="lama-empty-state my-3">
-          <div class="lama-empty-icon">
-            <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
-          </div>
-          <h2 class="h5 mb-2">No Bookings Yet</h2>
-          <p class="small text-muted-lama mb-4">
-            You haven't submitted any bookings yet. Explore approved halls across Bahrain to plan your next event.
-          </p>
-          <a href="{% url 'hall_search' %}" class="btn btn-lama-dark">
-            <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
-          </a>
-        </div>
-      {% endif %}
+                <p class="small text-muted-lama mb-4">
+                    You haven't submitted any bookings yet. Explore approved halls across Bahrain to plan your next event.
+                </p>
+
+                <a href="{% url 'hall_search' %}" class="btn btn-lama-dark">
+                    <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
+                </a>
+
+            </div>
+
+        {% endif %}
+
     </div>
-  </section>
+</section>
+
 {% endblock %}

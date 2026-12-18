@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}
-
+{% load static %}
 {% block title %}Gallery: {{ hall.name }} | Lama | لمة{% endblock %}
 
 {% block content %}
@@ -102,9 +102,15 @@
               <div class="col-md-6 col-lg-4">
                 <article class="lama-card h-100 d-flex flex-column overflow-hidden">
                   <div class="lama-img-wrap">
-                    <img src="/media/{{ image.image_path }}"
-                         alt="{{ image.alt_text }}"
-                         class="lama-card-photo">
+                   {% if image.image_path|slice:":5" == "core/" %}
+    <img src="{% static image.image_path %}"
+         alt="{{ image.alt_text }}"
+         class="lama-card-photo">
+{% else %}
+    <img src="/media/{{ image.image_path|urlencode }}"
+         alt="{{ image.alt_text }}"
+         class="lama-card-photo">
+{% endif %}
                   </div>
 
                   <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">

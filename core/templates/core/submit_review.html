@@ -56,7 +56,7 @@
           <div class="lama-card p-4 p-md-5">
             <form method="POST" class="lama-django-form" data-loading-text="Submitting Review...">
               {% csrf_token %}
-              <input type="hidden" name="booking_id" value="{{ request.GET.booking_id }}">
+              <input type="hidden" name="booking_id" value="{{ booking_id }}">
 
               {% if form.non_field_errors %}
                 <div class="alert lama-alert lama-alert-danger mb-4 small" role="alert">

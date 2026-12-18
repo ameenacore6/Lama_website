@@ -307,13 +307,7 @@ def create_booking(request, hall_id):
             )
 
         else:
-
-            # Find existing bookings for this hall.
-            existing_bookings = Booking.objects.filter(
-                hall_id=hall.pk,
-                status__in=["Pending", "Confirmed"]
-            )
-
+            existing_bookings = Booking.objects.filter( hall_id=hall.pk,status="Confirmed")
             overlapping = False
 
             # Check whether any existing booking overlaps.
@@ -479,30 +473,56 @@ def booking_success(request, booking_id):
     )
 
 
+
 def my_bookings(request):
     if not request.user.is_authenticated:
         return redirect("login")
 
     bookings = Booking.objects.filter(
         customer_name=request.user.username,
-        status__in=["Confirmed", "Cancelled"]
+        status__in=["Confirmed", "Completed", "Cancelled"]
     ).order_by("-event_date")
 
     for booking in bookings:
 
+        # Find the payment for this booking.
         booking.payment_record = Payment.objects.filter(
-            booking_id=booking.pk
+            booking_id=booking.pk,
+            payment_status="Paid"
         ).first()
 
+        # Mark a paid booking as Completed after its event ends.
+        event_end = booking.event_date + timedelta(
+            days=booking.num_days
+        )
+
+        if (
+            booking.status == "Confirmed"
+            and booking.payment_status == "Paid"
+            and event_end <= timezone.now()
+        ):
+            booking.status = "Completed"
+            booking.save()
+
+        # Check whether this specific booking has a review.
         booking.has_review = HallReview.objects.filter(
             booking_id=booking.pk
         ).exists()
+
+        # Allow reviews only for completed, paid bookings.
+        booking.can_review = (
+            booking.status == "Completed"
+            and booking.payment_status == "Paid"
+            and booking.payment_record is not None
+            and not booking.has_review
+        )
 
     return render(
         request,
         "core/my_bookings.html",
         {"bookings": bookings}
     )
+
 
 
 @require_POST
@@ -542,6 +562,7 @@ def cancel_booking(request, booking_id):
 # HALL REVIEWS
 # --------------------------------------------------
 
+
 def submit_review(request, hall_id):
     if not request.user.is_authenticated:
         return redirect("login")
@@ -559,7 +580,7 @@ def submit_review(request, hall_id):
         approval_status="Approved"
     )
 
-    # Get the booking ID from the submitted form or URL.
+    # Get the booking ID.
     if request.method == "POST":
         booking_id = request.POST.get("booking_id")
     else:
@@ -572,21 +593,23 @@ def submit_review(request, hall_id):
         )
         return redirect("my_bookings")
 
+    # Find a booking belonging to this customer and hall.
     booking = get_object_or_404(
         Booking,
         pk=booking_id,
         hall_id=hall.pk,
         customer_name=request.user.username,
-        status="Confirmed",
+        status__in=["Confirmed", "Completed"],
         payment_status="Paid"
     )
 
-    # Make sure the payment has been recorded.
+    # Verify that payment was actually recorded.
     payment_exists = Payment.objects.filter(
         booking_id=booking.pk,
         payment_status="Paid"
     ).exists()
 
+    # Check that the event has finished.
     event_end = booking.event_date + timedelta(
         days=booking.num_days
     )
@@ -598,16 +621,20 @@ def submit_review(request, hall_id):
         )
         return redirect("my_bookings")
 
-    # Prevent the same customer from reviewing the same hall twice.
+    # Mark the booking as Completed if necessary.
+    if booking.status == "Confirmed":
+        booking.status = "Completed"
+        booking.save()
+
+    # Prevent duplicate reviews for the same booking.
     existing_review = HallReview.objects.filter(
-        hall_id=hall.pk,
-        customer_name=request.user.username
+        booking_id=booking.pk
     ).first()
 
     if existing_review:
         messages.error(
             request,
-            "You have already reviewed this hall."
+            "You have already reviewed this booking."
         )
         return redirect("my_bookings")
 
@@ -625,9 +652,20 @@ def submit_review(request, hall_id):
                 created_at=timezone.now()
             )
 
+            # Recalculate the hall's average rating.
+            ratings = HallReview.objects.filter(
+                hall_id=hall.pk
+            ).values_list("rating", flat=True)
+
+            ratings = list(ratings)
+
+            if ratings:
+                hall.rating_avg = sum(ratings) / len(ratings)
+                hall.save()
+
             messages.success(
                 request,
-                "Your review has been submitted."
+                "Your review has been submitted successfully."
             )
 
             return redirect(
@@ -641,6 +679,7 @@ def submit_review(request, hall_id):
     context = {
         "form": form,
         "hall": hall,
+        "booking_id": booking.pk,
     }
 
     return render(
@@ -654,6 +693,7 @@ def submit_review(request, hall_id):
 # SIMULATED PAYMENT
 # --------------------------------------------------
 
+
 def make_payment(request, booking_id):
     if not request.user.is_authenticated:
         return redirect("login")
@@ -665,6 +705,7 @@ def make_payment(request, booking_id):
     )
 
     if booking.status == "Cancelled":
+        messages.error(request, "This booking has been cancelled.")
         return redirect("my_bookings")
 
     if booking.payment_status == "Paid":
@@ -673,9 +714,66 @@ def make_payment(request, booking_id):
             booking_id=booking.pk
         )
 
+    hall = get_object_or_404(
+        Hall,
+        pk=booking.hall_id
+    )
+
     form = PaymentForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
+
+        # Check whether another confirmed booking overlaps.
+        booking_end = booking.event_date + timedelta(
+            days=booking.num_days
+        )
+
+        existing_bookings = Booking.objects.filter(
+            hall_id=booking.hall_id,
+            status="Confirmed"
+        ).exclude(pk=booking.pk)
+
+        overlapping = False
+
+        for existing_booking in existing_bookings:
+
+            existing_end = existing_booking.event_date + timedelta(
+                days=existing_booking.num_days
+            )
+
+            if (
+                booking.event_date < existing_end
+                and booking_end > existing_booking.event_date
+            ):
+                overlapping = True
+                break
+
+        # Check whether the hall has since been blocked.
+        blocked_dates = HallBlockedDate.objects.filter(
+            hall_id=booking.hall_id,
+            blocked_date__gte=booking.event_date,
+            blocked_date__lt=booking_end
+        )
+
+        if overlapping or blocked_dates.exists():
+
+            booking.status = "Cancelled"
+            booking.save()
+
+            messages.error(
+                request,
+                "Sorry, this hall is no longer available for your selected dates. Your booking has been cancelled and payment was not processed."
+            )
+
+            return redirect("my_bookings")
+
+        # Only pending unpaid bookings can proceed to payment.
+        if booking.status != "Pending":
+            messages.error(
+                request,
+                "This booking cannot be paid."
+            )
+            return redirect("my_bookings")
 
         # Check whether a payment record already exists.
         payment = Payment.objects.filter(
@@ -696,8 +794,6 @@ def make_payment(request, booking_id):
 
         else:
 
-            # Update the existing payment instead of creating
-            # another payment record.
             payment.booking_reference = booking.booking_code
             payment.payer_name = request.user.username
             payment.amount = booking.total_price
@@ -719,11 +815,6 @@ def make_payment(request, booking_id):
             "booking_success",
             booking_id=booking.pk
         )
-
-    hall = get_object_or_404(
-        Hall,
-        pk=booking.hall_id
-    )
 
     context = {
         "form": form,
