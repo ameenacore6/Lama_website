@@ -1,80 +1,124 @@
+
 {% extends "core/base.html" %}
 
 {% block title %}Sign In | Lama | لمة{% endblock %}
 
 {% block content %}
-  <section class="py-5">
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-xl-10">
-          <div class="row g-4 align-items-stretch">
-            <!-- Left: Editorial Brand Panel -->
-            <div class="col-lg-5 d-none d-lg-block">
-              <div class="lama-auth-panel">
-                <div>
-                  <span class="lama-hero-eyebrow mb-3">Lama <span class="lama-brand-ar ms-1">لمة</span></span>
-                  <h2 class="h2 mb-3">Welcome back to Bahrain's event hall platform</h2>
-                  <p class="small mb-0" style="color: #E7DDD0;">
-                    Sign in to book approved halls, complete checkout, track your upcoming events, or manage your hall owner dashboard.
-                  </p>
-                </div>
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-xl-10">
+        <div class="row g-4 align-items-stretch">
 
-                <div class="pt-4 mt-4 small" style="border-top: 1px solid rgba(232, 223, 211, 0.2); color: #D8CFC2;">
-                  <div class="mb-2"><i class="fa-solid fa-check me-2" aria-hidden="true"></i>Instant reservation summaries &amp; receipts</div>
-                  <div class="mb-2"><i class="fa-solid fa-check me-2" aria-hidden="true"></i>Manage confirmed &amp; completed bookings</div>
-                  <div><i class="fa-solid fa-check me-2" aria-hidden="true"></i>Dedicated Hall Owner &amp; Admin portals</div>
-                </div>
+          <!-- Left: Editorial Brand Panel -->
+          <div class="col-lg-5 d-none d-lg-block">
+            <div class="lama-auth-panel">
+              <div>
+                <span class="lama-hero-eyebrow mb-3">
+                  Lama <span class="lama-brand-ar ms-1">لمة</span>
+                </span>
+
+                <h2 class="h2 mb-3">
+                  Welcome back to Bahrain's event hall platform
+                </h2>
+
+                <p class="small mb-0" style="color: #E7DDD0;">
+                  Sign in to book approved halls, complete checkout,
+                  track your upcoming events, or manage your hall owner dashboard.
+                </p>
               </div>
-            </div>
 
-            <!-- Right: Login Form Card -->
-            <div class="col-lg-7">
-              <div class="lama-card p-4 p-md-5 h-100 d-flex flex-column justify-content-center">
-                <span class="lama-eyebrow mb-1">Account Access</span>
-                <h1 class="h2 mb-2">Welcome Back</h1>
-                <p class="small text-muted-lama mb-4">Log in to your Lama account.</p>
+              <div class="pt-4 mt-4 small"
+                   style="border-top: 1px solid rgba(232, 223, 211, 0.2); color: #D8CFC2;">
+                <div class="mb-2">
+                  <i class="fa-solid fa-check me-2" aria-hidden="true"></i>
+                  Instant reservation summaries and receipts
+                </div>
 
-                <form method="POST" class="lama-django-form" data-loading-text="Signing In...">
-                  {% csrf_token %}
+                <div class="mb-2">
+                  <i class="fa-solid fa-check me-2" aria-hidden="true"></i>
+                  Manage confirmed and completed bookings
+                </div>
 
-                  {% if form.non_field_errors %}
-                    <div class="alert lama-alert lama-alert-danger mb-4 small" role="alert">
-                      {{ form.non_field_errors }}
-                    </div>
-                  {% endif %}
-
-                  <div class="mb-3">
-                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-                    {{ form.username }}
-                    {{ form.username.errors }}
-                  </div>
-
-                  <div class="mb-4">
-                    <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-                    <div class="lama-pw-wrap">
-                      {{ form.password }}
-                      <button type="button" class="lama-pw-toggle-btn" data-toggle-password="{{ form.password.id_for_label }}">
-                        Show
-                      </button>
-                    </div>
-                    {{ form.password.errors }}
-                  </div>
-
-                  <button type="submit" class="btn btn-lama-dark w-100">
-                    <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Login
-                  </button>
-                </form>
-
-                <div class="text-center mt-4 pt-3 border-top small text-muted-lama">
-                  Don't have an account?
-                  <a href="{% url 'register' %}" class="fw-semibold text-brown-lama ms-1">Register</a>
+                <div>
+                  <i class="fa-solid fa-check me-2" aria-hidden="true"></i>
+                  Dedicated Hall Owner and Admin portals
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- Right: Login Form Card -->
+          <div class="col-lg-7">
+            <div class="lama-card p-4 p-md-5 h-100 d-flex flex-column justify-content-center">
+
+              <span class="lama-eyebrow mb-1">Account Access</span>
+              <h1 class="h2 mb-2">Welcome Back</h1>
+              <p class="small text-muted-lama mb-4">
+                Log in to your Lama account.
+              </p>
+
+              <form method="POST"
+                    class="lama-django-form"
+                    data-loading-text="Signing In...">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                  <div class="alert lama-alert lama-alert-danger mb-4 small" role="alert">
+                    {{ form.non_field_errors }}
+                  </div>
+                {% endif %}
+
+                <div class="mb-3">
+                  <label for="{{ form.username.id_for_label }}">
+                    {{ form.username.label }}
+                  </label>
+
+                  {{ form.username }}
+
+                  {{ form.username.errors }}
+                </div>
+
+                <div class="mb-4">
+                  <label for="{{ form.password.id_for_label }}">
+                    {{ form.password.label }}
+                  </label>
+
+                  <div class="lama-pw-wrap">
+                    {{ form.password }}
+
+                    <button type="button"
+                            class="lama-pw-toggle-btn"
+                            data-toggle-password="{{ form.password.id_for_label }}">
+                      Show
+                    </button>
+                  </div>
+
+                  {{ form.password.errors }}
+                </div>
+
+                <button type="submit" class="btn btn-lama-dark w-100">
+                  <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>
+                  Login
+                </button>
+
+              </form>
+
+              <div class="text-center mt-4 pt-3 border-top small text-muted-lama">
+                Don't have an account?
+                <a href="{% url 'register' %}"
+                   class="fw-semibold text-brown-lama ms-1">
+                  Register
+                </a>
+              </div>
+
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 {% endblock %}
-

@@ -1,10 +1,11 @@
+
 {% extends "core/base.html" %}
 {% load static %}
 {% block title %}Lama | لمة — Bahrain Event Halls{% endblock %}
 
 {% block content %}
 
-  <!-- Hero Section (Preserved Layout + Live Top Venue Spotlight in Arch Card) -->
+  <!-- Hero Section -->
   <section class="lama-hero-editorial">
     <div class="container lama-hero-content">
       <div class="row align-items-center g-4 g-lg-5">
@@ -81,7 +82,7 @@
           </div>
         </div>
 
-        <!-- Hero Arch Card: Live Top-Rated Hall Spotlight -->
+        <!-- Top-Rated Hall Spotlight -->
         <div class="col-lg-4 d-none d-lg-block">
           <div class="lama-hero-arch-card text-center">
             <div class="lama-hero-eyebrow mb-2">
@@ -101,10 +102,19 @@
 
               {% if top_hall.primary_image %}
                 <div class="mb-3 overflow-hidden" style="border-radius: 14px; height: 135px;">
-                  <img src="{% static top_hall.primary_image.image_path %}"
-                       alt="{{ top_hall.primary_image.alt_text|default:top_hall.name }}"
-                       class="w-100 h-100"
-                       style="object-fit: cover;">
+
+                  {% if top_hall.primary_image.image_path|slice:":5" == "core/" %}
+                    <img src="{% static top_hall.primary_image.image_path %}"
+                         alt="{{ top_hall.primary_image.alt_text|default:top_hall.name }}"
+                         class="w-100 h-100"
+                         style="object-fit: cover;">
+                  {% else %}
+                    <img src="{% get_media_prefix %}{{ top_hall.primary_image.image_path }}"
+                         alt="{{ top_hall.primary_image.alt_text|default:top_hall.name }}"
+                         class="w-100 h-100"
+                         style="object-fit: cover;">
+                  {% endif %}
+
                 </div>
               {% endif %}
 
@@ -134,7 +144,7 @@
       </div>
     </div>
 
-    <!-- Hero Wave Transition -->
+    <!-- Hero Wave -->
     <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
       <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
         <path d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z" fill="#F7F3ED"></path>
@@ -143,7 +153,7 @@
   </section>
 
 
-  <!-- Top-Rated Event Halls Section -->
+  <!-- Top-Rated Event Halls -->
   <section class="lama-section">
     <div class="container">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
@@ -167,20 +177,32 @@
             <div class="col-md-6 col-lg-4">
               <article class="lama-card lama-card-hover h-100 d-flex flex-column">
 
-                <!-- Cover Image with Built-in Hover Zoom -->
+                <!-- Hall Cover Image -->
                 <a href="{% url 'hall_details' hall.pk %}" class="lama-img-wrap d-block">
+
                   {% if hall.primary_image %}
-                    <img
-                      src="{% static hall.primary_image.image_path %}"
-                      alt="{{ hall.primary_image.alt_text|default:hall.name }}"
-                      class="lama-card-photo"
-                    >
+
+                    {% if hall.primary_image.image_path|slice:":5" == "core/" %}
+                      <img
+                        src="{% static hall.primary_image.image_path %}"
+                        alt="{{ hall.primary_image.alt_text|default:hall.name }}"
+                        class="lama-card-photo"
+                      >
+                    {% else %}
+                      <img
+                        src="{% get_media_prefix %}{{ hall.primary_image.image_path }}"
+                        alt="{{ hall.primary_image.alt_text|default:hall.name }}"
+                        class="lama-card-photo"
+                      >
+                    {% endif %}
+
                   {% else %}
                     <div class="lama-card-photo bg-beige d-flex flex-column align-items-center justify-content-center gap-2 text-brown-lama">
                       <i class="fa-solid fa-building-columns fa-2x opacity-75" aria-hidden="true"></i>
                       <span class="small fw-semibold">{{ hall.area }}</span>
                     </div>
                   {% endif %}
+
                 </a>
 
                 <div class="p-4 d-flex flex-column flex-grow-1">
@@ -255,13 +277,10 @@
   </section>
 
 
-  <!-- Seamless Wave Transition into Beige Section -->
+  <!-- Wave Transition -->
   <div class="lama-section-waves" aria-hidden="true">
     <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
-      <path
-        d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z"
-        fill="#E8DFD3">
-      </path>
+      <path d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z" fill="#E8DFD3"></path>
     </svg>
   </div>
 
@@ -329,7 +348,7 @@
   </section>
 
 
-  <!-- Redesigned: How Booking with Lama Works (Connected Cards + Key Numbers) -->
+  <!-- How Booking Works -->
   <section class="lama-section">
     <div class="container">
       <div class="row align-items-end g-4 mb-5">
@@ -337,7 +356,7 @@
           <span class="lama-eyebrow mb-1">Simple Booking Journey</span>
           <h2 class="mb-2">From venue discovery to confirmed booking in three steps</h2>
           <p class="text-muted-lama desc-max-md mb-0">
-            No endless phone calls or hidden fees—compare Bahrain's approved halls, check open dates, and confirm online.
+            Compare Bahrain's approved halls, check available dates, and manage your reservation online.
           </p>
         </div>
 
@@ -403,7 +422,7 @@
             </div>
             <h3 class="h5 lama-serif mb-2">Confirm &amp; Track Online</h3>
             <p class="small text-muted-lama mb-3 flex-grow-1">
-              Pay securely via BenefitPay or Credit Card, receive your booking reference, and manage everything in one place.
+              Complete the booking payment process, receive your booking reference, and manage your reservation in one place.
             </p>
             {% if user.is_authenticated %}
               <a href="{% url 'my_bookings' %}" class="small fw-semibold text-brown-lama">
@@ -421,18 +440,15 @@
   </section>
 
 
-    <!-- Seamless Wave Transition into Beige Section -->
+  <!-- Wave Transition -->
   <div class="lama-section-waves" aria-hidden="true">
     <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
-      <path
-        d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z"
-        fill="#E8DFD3">
-      </path>
+      <path d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z" fill="#E8DFD3"></path>
     </svg>
   </div>
 
 
-  <!-- Redesigned: Popular Event Services (Spacious 2x2 Horizontal Split Cards) -->
+  <!-- Popular Event Services -->
   {% if services %}
     <section class="lama-section lama-section-beige">
       <div class="container">
@@ -517,8 +533,7 @@
   {% endif %}
 
 
-
-  <!-- Redesigned: Split Closing Call to Action (Guests + Hall Owners) -->
+  <!-- Closing Call to Action -->
   <section class="lama-section">
     <div class="container">
       <div class="lama-cta-band">
@@ -530,7 +545,7 @@
               Book your next Bahrain gathering with confidence
             </h2>
             <p class="mb-4 desc-max-md">
-              Explore approved halls, compare real daily rates in BHD, and manage your reservation smoothly from start to finish.
+              Explore approved halls, compare daily rates in BHD, and manage your reservation smoothly from start to finish.
             </p>
 
             <div class="d-flex flex-wrap gap-2">

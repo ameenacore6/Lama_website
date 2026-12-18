@@ -1,54 +1,76 @@
 
 document.addEventListener("DOMContentLoaded", function () {
-  // 1. Live Booking Cost, Multi-Day Duration (1-5 Days), Package & Capacity Preview
-  const MAX_BOOKING_DAYS = 5;
-  const hallSelect = document.getElementById("id_booking_hall");
-  const packageSelect = document.getElementById("id_booking_package");
-  const guestInput = document.getElementById("id_guests");
-  const dateInput = document.getElementById("id_event_date");
-  const endDateInput = document.getElementById("id_end_date");
-  const serviceBoxes = document.querySelectorAll(".service-checkbox");
-  const summaryBox = document.getElementById("booking-live-summary");
-  const hallsJsonEl = document.getElementById("halls-pricing-json");
-  const packagesJsonEl = document.getElementById("packages-pricing-json");
-  const hallsMap = hallsJsonEl ? JSON.parse(hallsJsonEl.textContent) : {};
-  const packagesMap = packagesJsonEl ? JSON.parse(packagesJsonEl.textContent) : {};
 
-  // Helper: Format a local Date object as YYYY-MM-DD
-  function formatIsoDate(d) {
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return yyyy + "-" + mm + "-" + dd;
+  // 1. Date helpers used by the availability calendar
+
+  const MAX_BOOKING_DAYS = 5;
+
+  function formatIsoDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
   }
 
-  // Helper: Parse YYYY-MM-DD safely into a local midnight Date object
-  function parseIsoDate(isoStr) {
-    if (!isoStr || typeof isoStr !== "string") return null;
-    const parts = isoStr.split("-");
-    if (parts.length !== 3) return null;
+  function parseIsoDate(value) {
+    if (!value || typeof value !== "string") {
+      return null;
+    }
+
+    const parts = value.split("-");
+
+    if (parts.length !== 3) {
+      return null;
+    }
+
     const year = Number(parts[0]);
     const month = Number(parts[1]) - 1;
     const day = Number(parts[2]);
-    if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return null;
-    return new Date(year, month, day);
+
+    const date = new Date(year, month, day);
+
+    if (
+      Number.isNaN(date.getTime()) ||
+      date.getFullYear() !== year ||
+      date.getMonth() !== month ||
+      date.getDate() !== day
+    ) {
+      return null;
+    }
+
+    return date;
   }
 
-  // Helper: Build all ISO dates between startIso and endIso (inclusive) and check 1-5 day rules
   function evaluateDateRange(startIso, endIso) {
     if (!startIso) {
-      return { valid: true, numDays: 1, dates: [], error: "" };
-    }
-    const effectiveEndIso = endIso || startIso;
-    const startObj = parseIsoDate(startIso);
-    const endObj = parseIsoDate(effectiveEndIso);
-    if (!startObj || !endObj) {
-      return { valid: false, numDays: 1, dates: [], error: "Please enter valid Start and End dates." };
+      return {
+        valid: true,
+        numDays: 1,
+        dates: [],
+        error: ""
+      };
     }
 
-    const diffMs = endObj.getTime() - startObj.getTime();
-    const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-    if (diffDays < 0) {
+    const effectiveEnd = endIso || startIso;
+    const startDate = parseIsoDate(startIso);
+    const endDate = parseIsoDate(effectiveEnd);
+
+    if (!startDate || !endDate) {
+      return {
+        valid: false,
+        numDays: 1,
+        dates: [],
+        error: "Please enter valid start and end dates."
+      };
+    }
+
+    const difference = Math.round(
+      (endDate.getTime() - startDate.getTime()) /
+      (1000 * 60 * 60 * 24)
+    );
+
+    if (difference < 0) {
       return {
         valid: false,
         numDays: 1,
@@ -57,719 +79,654 @@ document.addEventListener("DOMContentLoaded", function () {
       };
     }
 
-    const numDays = diffDays + 1;
+    const numDays = difference + 1;
+
     if (numDays > MAX_BOOKING_DAYS) {
       return {
         valid: false,
         numDays: numDays,
         dates: [],
-        error: "You can book up to " + MAX_BOOKING_DAYS + " consecutive days at a time (currently " + numDays + " days selected)."
+        error: "You can book a maximum of 5 consecutive days."
       };
     }
 
     const dates = [];
-    const cursor = new Date(startObj.getTime());
-    while (cursor <= endObj) {
-      dates.push(formatIsoDate(cursor));
-      cursor.setDate(cursor.getDate() + 1);
+    const current = new Date(startDate);
+
+    while (current <= endDate) {
+      dates.push(formatIsoDate(current));
+      current.setDate(current.getDate() + 1);
     }
-    return { valid: true, numDays: numDays, dates: dates, error: "" };
+
+    return {
+      valid: true,
+      numDays: numDays,
+      dates: dates,
+      error: ""
+    };
   }
 
-  if (hallSelect && summaryBox) {
-    function syncPackageIncludedServices() {
-      const selectedPkg = packageSelect ? packagesMap[packageSelect.value] : null;
-      const includedIds = new Set(
-        selectedPkg ? selectedPkg.included_service_ids.map(String) : []
-      );
 
-      serviceBoxes.forEach(function (box) {
-        const card = box.closest("[data-service-price]");
-        const badge = card ? card.querySelector("[data-included-badge]") : null;
-        const isIncluded = includedIds.has(String(box.value));
+  // 2. Availability calendar on the hall details page
 
-        if (isIncluded) {
-          box.checked = false;
-          box.disabled = true;
-          if (badge) badge.classList.remove("d-none");
-          if (card) card.classList.add("bg-cream");
-        } else {
-          box.disabled = false;
-          if (badge) badge.classList.add("d-none");
-          if (card) card.classList.remove("bg-cream");
-        }
-      });
-    }
+  const calendarWidget = document.getElementById(
+    "lama-availability-calendar"
+  );
 
-    function updateBookingEstimate() {
-      syncPackageIncludedServices();
-
-      const selectedHall = hallsMap[hallSelect.value];
-      const selectedPkg = packageSelect ? packagesMap[packageSelect.value] : null;
-      const includedIds = new Set(
-        selectedPkg ? selectedPkg.included_service_ids.map(String) : []
-      );
-
-      const startIso = dateInput ? dateInput.value : "";
-      const endIso = endDateInput ? (endDateInput.value || startIso) : startIso;
-      const rangeInfo = evaluateDateRange(startIso, endIso);
-      const effectiveDays = rangeInfo.valid ? rangeInfo.numDays : 1;
-
-      // Check whether any date in the selected range is already booked or blocked
-      let dateWarningMsg = rangeInfo.error;
-      if (!dateWarningMsg && selectedHall && rangeInfo.dates.length) {
-        const unavailableSet = new Set(selectedHall.unavailable_dates || []);
-        const conflicts = rangeInfo.dates.filter(function (d) {
-          return unavailableSet.has(d);
-        });
-        if (conflicts.length) {
-          dateWarningMsg =
-            "Unavailable date(s) inside your selected range: " +
-            conflicts.join(", ") +
-            ". Please choose open consecutive dates.";
-        }
-      }
-
-      const dateWarningEl = document.getElementById("est-date-warning");
-      if (dateWarningEl) {
-        if (dateWarningMsg) {
-          dateWarningEl.textContent = dateWarningMsg;
-          dateWarningEl.classList.remove("d-none");
-        } else {
-          dateWarningEl.textContent = "";
-          dateWarningEl.classList.add("d-none");
-        }
-      }
-
-      const hallDailyPrice = selectedHall ? Number(selectedHall.price) : 0;
-      const hallTotalPrice = hallDailyPrice * effectiveDays;
-      const packagePrice = selectedPkg ? Number(selectedPkg.services_total) : 0;
-      let optionalExtrasPrice = 0;
-
-      serviceBoxes.forEach(function (box) {
-        if (box.checked && !box.disabled && !includedIds.has(String(box.value))) {
-          const card = box.closest("[data-service-price]");
-          if (card) {
-            optionalExtrasPrice += Number(card.dataset.servicePrice || 0);
-          }
-        }
-      });
-
-      const total = hallTotalPrice + packagePrice + optionalExtrasPrice;
-      const dayLabel = effectiveDays === 1 ? "1 day" : effectiveDays + " days";
-
-      document.getElementById("est-hall-name").textContent = selectedHall ? selectedHall.name : "Select a hall";
-      document.getElementById("est-hall-price").textContent = "BHD " + hallTotalPrice.toFixed(2);
-      document.getElementById("est-services-price").textContent = "BHD " + optionalExtrasPrice.toFixed(2);
-      document.getElementById("est-total-price").textContent = "BHD " + total.toFixed(2);
-
-      const rateLabelEl = document.getElementById("est-hall-rate-label");
-      if (rateLabelEl) {
-        if (selectedHall) {
-          rateLabelEl.textContent = "Hall Rental (BHD " + hallDailyPrice.toFixed(2) + "/day × " + dayLabel + ")";
-        } else {
-          rateLabelEl.textContent = "Hall Rental (" + dayLabel + ")";
-        }
-      }
-
-      const estStartEl = document.getElementById("est-start-date");
-      const estEndEl = document.getElementById("est-end-date");
-      const estDaysEl = document.getElementById("est-num-days");
-      if (estStartEl) estStartEl.textContent = startIso || "Not selected";
-      if (estEndEl) estEndEl.textContent = endIso || "Not selected";
-      if (estDaysEl) estDaysEl.textContent = startIso ? (rangeInfo.numDays === 1 ? "1 day" : rangeInfo.numDays + " days") : "1 day";
-
-      const pkgRow = document.getElementById("est-package-row");
-      const pkgNameEl = document.getElementById("est-package-name");
-      const pkgPriceEl = document.getElementById("est-package-price");
-      const pkgInfoBox = document.getElementById("package-included-summary");
-      const pkgInfoText = document.getElementById("package-included-list");
-
-      if (selectedPkg) {
-        if (pkgRow) pkgRow.classList.remove("d-none");
-        if (pkgNameEl) pkgNameEl.textContent = selectedPkg.name;
-        if (pkgPriceEl) pkgPriceEl.textContent = "BHD " + packagePrice.toFixed(2);
-        if (pkgInfoBox && pkgInfoText) {
-          pkgInfoText.textContent = selectedPkg.included_service_names.join(", ");
-          pkgInfoBox.classList.remove("d-none");
-        }
-      } else {
-        if (pkgRow) pkgRow.classList.add("d-none");
-        if (pkgInfoBox) pkgInfoBox.classList.add("d-none");
-      }
-
-      const capHint = document.getElementById("est-capacity-warning");
-      if (capHint && selectedHall && guestInput) {
-        const guests = Number(guestInput.value || 0);
-        if (guests > selectedHall.max_capacity) {
-          capHint.textContent = "Heads up: Guest count exceeds " + selectedHall.max_capacity + " max capacity.";
-          capHint.classList.remove("d-none");
-        } else {
-          capHint.classList.add("d-none");
-        }
-      }
-    }
-
-    if (packageSelect) {
-      packageSelect.addEventListener("change", function () {
-        const selectedPkg = packagesMap[packageSelect.value];
-        if (selectedPkg && selectedPkg.hall_id) {
-          hallSelect.value = String(selectedPkg.hall_id);
-          hallSelect.dispatchEvent(new Event("change"));
-        }
-        updateBookingEstimate();
-      });
-    }
-
-    hallSelect.addEventListener("change", updateBookingEstimate);
-    if (guestInput) guestInput.addEventListener("input", updateBookingEstimate);
-    if (dateInput) {
-      dateInput.addEventListener("change", function () {
-        // Default End Date to Start Date if empty or earlier than Start Date
-        if (endDateInput && dateInput.value && (!endDateInput.value || endDateInput.value < dateInput.value)) {
-          endDateInput.value = dateInput.value;
-        }
-        updateBookingEstimate();
-      });
-    }
-    if (endDateInput) {
-      endDateInput.addEventListener("change", updateBookingEstimate);
-    }
-    serviceBoxes.forEach(function (box) {
-      box.addEventListener("change", updateBookingEstimate);
-    });
-    updateBookingEstimate();
-  }
-
-  // 2. Simple Interactive Multi-Day Availability Calendar (Hall Detail + Booking Page)
-  const calendarWidget = document.getElementById("lama-availability-calendar");
   if (calendarWidget) {
     const monthLabel = document.getElementById("cal-month-label");
-    const gridEl = document.getElementById("cal-days-grid");
-    const prevBtn = document.getElementById("cal-prev-month");
-    const nextBtn = document.getElementById("cal-next-month");
-    const selectedReadout = document.getElementById("cal-selected-readout");
-    const bookWithDateBtn = document.getElementById("btn-book-selected-hall");
-    const singleHallUnavailableEl = document.getElementById("hall-unavailable-json");
+    const grid = document.getElementById("cal-days-grid");
+    const previousButton = document.getElementById("cal-prev-month");
+    const nextButton = document.getElementById("cal-next-month");
+    const selectedReadout = document.getElementById(
+      "cal-selected-readout"
+    );
+    const bookButton = document.getElementById(
+      "btn-book-selected-hall"
+    );
+    const unavailableData = document.getElementById(
+      "hall-unavailable-json"
+    );
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayIso = formatIsoDate(today);
+    // Only initialise the calendar if its main elements exist.
+    if (monthLabel && grid && previousButton && nextButton) {
 
-    let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth();
-    let selectedStartIso = dateInput && dateInput.value ? dateInput.value : "";
-    let selectedEndIso = endDateInput && endDateInput.value ? endDateInput.value : selectedStartIso;
-    let customCalendarMessage = "";
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
-    if (selectedStartIso) {
-      const parts = selectedStartIso.split("-");
-      if (parts.length === 3) {
-        viewYear = Number(parts[0]);
-        viewMonth = Number(parts[1]) - 1;
+      const todayIso = formatIsoDate(today);
+
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+
+      let selectedStart = "";
+      let selectedEnd = "";
+      let calendarMessage = "";
+
+      function getUnavailableDates() {
+        if (!unavailableData) {
+          return null;
+        }
+
+        try {
+          const dates = JSON.parse(unavailableData.textContent);
+          return new Set(Array.isArray(dates) ? dates : []);
+        } catch (error) {
+          console.error("Could not read unavailable dates:", error);
+          return new Set();
+        }
       }
-    }
 
-    function getUnavailableSet() {
-      if (hallSelect) {
-        const selectedHall = hallsMap[hallSelect.value];
-        if (!selectedHall) return null;
-        return new Set(selectedHall.unavailable_dates || []);
-      }
-      if (singleHallUnavailableEl) {
-        return new Set(JSON.parse(singleHallUnavailableEl.textContent));
-      }
-      return null;
-    }
+      function updateSelectedDisplay() {
+        const range = evaluateDateRange(
+          selectedStart,
+          selectedEnd || selectedStart
+        );
 
-    function updateSelectedDisplay() {
-      const rangeInfo = evaluateDateRange(selectedStartIso, selectedEndIso || selectedStartIso);
-
-      if (selectedReadout) {
-        if (customCalendarMessage) {
-          selectedReadout.textContent = customCalendarMessage;
-        } else if (selectedStartIso && rangeInfo.valid) {
-          if (rangeInfo.numDays === 1) {
-            selectedReadout.textContent =
-              "Selected: " + selectedStartIso + " (1 day) — click another date within 5 days to extend, or keep 1 day.";
+        if (selectedReadout) {
+          if (calendarMessage) {
+            selectedReadout.textContent = calendarMessage;
+          } else if (selectedStart && range.valid) {
+            if (range.numDays === 1) {
+              selectedReadout.textContent =
+                "Selected: " + selectedStart + " (1 day)";
+            } else {
+              selectedReadout.textContent =
+                "Selected: " + selectedStart + " to " +
+                selectedEnd + " (" + range.numDays +
+                " consecutive days)";
+            }
+          } else if (range.error) {
+            selectedReadout.textContent = range.error;
           } else {
             selectedReadout.textContent =
-              "Selected: " + selectedStartIso + " to " + (selectedEndIso || selectedStartIso) +
-              " (" + rangeInfo.numDays + " consecutive days)";
+              "Select an available date to begin your booking.";
           }
-        } else if (selectedStartIso && rangeInfo.error) {
-          selectedReadout.textContent = rangeInfo.error;
-        } else {
-          selectedReadout.textContent =
-            "Click an open date for Start Date, then optionally click an End Date (up to 5 days).";
+        }
+
+        if (bookButton) {
+          const baseUrl = bookButton.dataset.baseUrl || "";
+
+          if (selectedStart) {
+            const separator = baseUrl.includes("?") ? "&" : "?";
+
+            let targetUrl =
+              baseUrl + separator + "date=" +
+              encodeURIComponent(selectedStart);
+
+            if (selectedEnd && selectedEnd !== selectedStart) {
+              targetUrl += "&end_date=" +
+                encodeURIComponent(selectedEnd);
+            }
+
+            bookButton.href = targetUrl;
+          } else {
+            bookButton.href = baseUrl;
+          }
         }
       }
 
-      if (bookWithDateBtn) {
-        const baseHref = bookWithDateBtn.dataset.baseUrl;
-        if (selectedStartIso) {
-          let targetHref = baseHref + "&date=" + encodeURIComponent(selectedStartIso);
-          if (selectedEndIso && selectedEndIso !== selectedStartIso) {
-            targetHref += "&end_date=" + encodeURIComponent(selectedEndIso);
-          }
-          bookWithDateBtn.href = targetHref;
-        } else {
-          bookWithDateBtn.href = baseHref;
+      function renderCalendar() {
+        const monthNames = [
+          "January", "February", "March", "April",
+          "May", "June", "July", "August",
+          "September", "October", "November", "December"
+        ];
+
+        monthLabel.textContent =
+          monthNames[viewMonth] + " " + viewYear;
+
+        grid.innerHTML = "";
+
+        const unavailableDates = getUnavailableDates();
+
+        if (unavailableDates === null) {
+          grid.innerHTML =
+            '<div class="small text-muted-lama py-2" ' +
+            'style="grid-column: span 7;">' +
+            "Availability information is unavailable." +
+            "</div>";
+
+          updateSelectedDisplay();
+          return;
         }
-      }
-    }
 
-    function renderCalendar() {
-      const monthNames = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-      ];
-      monthLabel.textContent = monthNames[viewMonth] + " " + viewYear;
-      gridEl.innerHTML = "";
+        const range = evaluateDateRange(
+          selectedStart,
+          selectedEnd || selectedStart
+        );
 
-      const unavailableSet = getUnavailableSet();
-      if (unavailableSet === null) {
-        gridEl.innerHTML = '<div class="small text-muted-lama py-2" style="grid-column: span 7;">Select a hall above to view its booked and blocked dates.</div>';
-        updateSelectedDisplay();
-        return;
-      }
+        const selectedDates = new Set(
+          range.valid ? range.dates : []
+        );
 
-      const rangeInfo = evaluateDateRange(selectedStartIso, selectedEndIso || selectedStartIso);
-      const selectedRangeDates = new Set(rangeInfo.valid ? rangeInfo.dates : []);
+        const firstDay = new Date(
+          viewYear,
+          viewMonth,
+          1
+        ).getDay();
 
-      const firstDayIndex = new Date(viewYear, viewMonth, 1).getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const daysInMonth = new Date(
+          viewYear,
+          viewMonth + 1,
+          0
+        ).getDate();
 
-      for (let i = 0; i < firstDayIndex; i++) {
-        const spacer = document.createElement("div");
-        gridEl.appendChild(spacer);
-      }
+        // Empty spaces before the first day of the month.
+        for (let i = 0; i < firstDay; i++) {
+          const spacer = document.createElement("div");
+          grid.appendChild(spacer);
+        }
 
-      for (let day = 1; day <= daysInMonth; day++) {
-        const cellDate = new Date(viewYear, viewMonth, day);
-        const iso = formatIsoDate(cellDate);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "lama-cal-day";
-        btn.textContent = String(day);
+        for (let day = 1; day <= daysInMonth; day++) {
+          const date = new Date(viewYear, viewMonth, day);
+          const iso = formatIsoDate(date);
 
-        if (iso < todayIso) {
-          btn.classList.add("is-past");
-          btn.disabled = true;
-          btn.title = "Past date";
-        } else if (unavailableSet.has(iso)) {
-          btn.classList.add("is-unavailable");
-          btn.disabled = true;
-          btn.title = "Unavailable (owner hold or already booked)";
-        } else {
-          if (iso === selectedStartIso || (selectedEndIso && iso === selectedEndIso)) {
-            btn.classList.add("is-selected");
-          } else if (selectedRangeDates.has(iso)) {
-            btn.classList.add("is-in-range");
-          }
-          btn.title = "Available to book: " + iso;
-          btn.addEventListener("click", function () {
-            customCalendarMessage = "";
-            // If user already picked a single start date and clicks a later date, try to extend range up to 5 days
-            if (selectedStartIso && selectedStartIso === selectedEndIso && iso > selectedStartIso) {
-              const candidate = evaluateDateRange(selectedStartIso, iso);
-              if (!candidate.valid) {
-                // More than 5 days apart: start a fresh selection on the clicked date
-                selectedStartIso = iso;
-                selectedEndIso = iso;
-                customCalendarMessage =
-                  "Maximum booking length is " + MAX_BOOKING_DAYS + " consecutive days. Start Date reset to " + iso + ".";
-              } else {
-                const blockedInBetween = candidate.dates.filter(function (d) {
-                  return unavailableSet.has(d);
-                });
-                if (blockedInBetween.length) {
-                  selectedStartIso = iso;
-                  selectedEndIso = iso;
-                  customCalendarMessage =
-                    "Cannot include unavailable date(s) (" + blockedInBetween.join(", ") + "). Start Date set to " + iso + ".";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "lama-cal-day";
+          button.textContent = String(day);
+
+          if (iso < todayIso) {
+            button.classList.add("is-past");
+            button.disabled = true;
+            button.title = "Past date";
+          } else if (unavailableDates.has(iso)) {
+            button.classList.add("is-unavailable");
+            button.disabled = true;
+            button.title = "Unavailable";
+          } else {
+            if (
+              iso === selectedStart ||
+              (selectedEnd && iso === selectedEnd)
+            ) {
+              button.classList.add("is-selected");
+            } else if (selectedDates.has(iso)) {
+              button.classList.add("is-in-range");
+            }
+
+            button.title = "Available: " + iso;
+
+            button.addEventListener("click", function () {
+              calendarMessage = "";
+
+              if (
+                selectedStart &&
+                selectedStart === selectedEnd &&
+                iso > selectedStart
+              ) {
+                const candidate = evaluateDateRange(
+                  selectedStart,
+                  iso
+                );
+
+                if (!candidate.valid) {
+                  selectedStart = iso;
+                  selectedEnd = iso;
+
+                  calendarMessage =
+                    "Maximum booking length is 5 days. " +
+                    "Your selection has been restarted.";
                 } else {
-                  selectedEndIso = iso;
+                  const blockedDates = candidate.dates.filter(
+                    function (dateValue) {
+                      return unavailableDates.has(dateValue);
+                    }
+                  );
+
+                  if (blockedDates.length > 0) {
+                    selectedStart = iso;
+                    selectedEnd = iso;
+
+                    calendarMessage =
+                      "Your selected range included unavailable dates. " +
+                      "The new start date is " + iso + ".";
+                  } else {
+                    selectedEnd = iso;
+                  }
                 }
+              } else {
+                selectedStart = iso;
+                selectedEnd = iso;
               }
-            } else {
-              // Start a fresh 1-day selection on the clicked date
-              selectedStartIso = iso;
-              selectedEndIso = iso;
-            }
 
-            if (dateInput) {
-              dateInput.value = selectedStartIso;
-            }
-            if (endDateInput) {
-              endDateInput.value = selectedEndIso;
-            }
-            if (dateInput) {
-              dateInput.dispatchEvent(new Event("change"));
-            }
-            if (endDateInput) {
-              endDateInput.dispatchEvent(new Event("change"));
-            }
-            renderCalendar();
-          });
+              renderCalendar();
+            });
+          }
+
+          grid.appendChild(button);
         }
-        gridEl.appendChild(btn);
+
+        updateSelectedDisplay();
       }
 
-      updateSelectedDisplay();
-    }
+      previousButton.addEventListener("click", function () {
+        viewMonth--;
 
-    prevBtn.addEventListener("click", function () {
-      viewMonth -= 1;
-      if (viewMonth < 0) {
-        viewMonth = 11;
-        viewYear -= 1;
-      }
-      renderCalendar();
-    });
-
-    nextBtn.addEventListener("click", function () {
-      viewMonth += 1;
-      if (viewMonth > 11) {
-        viewMonth = 0;
-        viewYear += 1;
-      }
-      renderCalendar();
-    });
-
-    if (hallSelect) {
-      hallSelect.addEventListener("change", renderCalendar);
-    }
-    if (dateInput) {
-      dateInput.addEventListener("change", function () {
-        customCalendarMessage = "";
-        selectedStartIso = dateInput.value;
-        if (endDateInput && endDateInput.value) {
-          selectedEndIso = endDateInput.value;
-        } else {
-          selectedEndIso = selectedStartIso;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear--;
         }
+
         renderCalendar();
       });
-    }
-    if (endDateInput) {
-      endDateInput.addEventListener("change", function () {
-        customCalendarMessage = "";
-        selectedEndIso = endDateInput.value || selectedStartIso;
+
+      nextButton.addEventListener("click", function () {
+        viewMonth++;
+
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear++;
+        }
+
         renderCalendar();
       });
-    }
 
-    renderCalendar();
+      renderCalendar();
+    }
   }
 
-  // 3. Bootstrap Carousel Thumbnail Sync & Full-Size Modal Zoom on Hall Detail Page
+
+  // 3. Hall photo carousel and photo modal
+
   const hallCarousel = document.getElementById("hallPhotoCarousel");
   const modalPhoto = document.getElementById("hall-modal-photo");
   const modalCaption = document.getElementById("hall-modal-caption");
-  const thumbBtns = document.querySelectorAll(".lama-gallery-thumb-btn");
+
+  const thumbnailButtons = document.querySelectorAll(
+    ".lama-gallery-thumb-btn"
+  );
 
   if (hallCarousel) {
     hallCarousel.addEventListener("slid.bs.carousel", function (event) {
-      const activeIdx = event.to;
-      thumbBtns.forEach(function (btn, idx) {
-        btn.classList.toggle("is-active", idx === activeIdx);
+      thumbnailButtons.forEach(function (button, index) {
+        button.classList.toggle("is-active", index === event.to);
       });
     });
   }
 
-  document.querySelectorAll("[data-modal-photo]").forEach(function (el) {
-    el.addEventListener("click", function () {
-      if (modalPhoto) {
-        modalPhoto.src = el.dataset.modalPhoto;
-        modalPhoto.alt = el.dataset.modalCaption || "";
-      }
-      if (modalCaption) {
-        modalCaption.textContent = el.dataset.modalCaption || "";
-      }
-    });
-  });
+  document.querySelectorAll("[data-modal-photo]").forEach(
+    function (element) {
+      element.addEventListener("click", function () {
+        if (modalPhoto) {
+          modalPhoto.src = element.dataset.modalPhoto;
+          modalPhoto.alt = element.dataset.modalCaption || "";
+        }
 
-  // 4. Hall Owner Multi-Image Upload Preview
-  document.querySelectorAll("input[data-image-preview]").forEach(function (input) {
-    const previewContainer = document.getElementById(input.dataset.imagePreview);
-    if (!previewContainer) return;
-
-    input.addEventListener("change", function () {
-      previewContainer.innerHTML = "";
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-
-      files.slice(0, 8).forEach(function (file) {
-        const item = document.createElement("div");
-        item.className = "lama-upload-preview-item";
-
-        const img = document.createElement("img");
-        img.className = "lama-upload-preview-thumb";
-        img.alt = file.name;
-        const objUrl = URL.createObjectURL(file);
-        img.src = objUrl;
-        img.onload = function () {
-          URL.revokeObjectURL(objUrl);
-        };
-
-        const label = document.createElement("div");
-        label.className = "text-muted-lama text-truncate";
-        label.style.fontSize = "0.7rem";
-        label.textContent = file.name;
-
-        item.appendChild(img);
-        item.appendChild(label);
-        previewContainer.appendChild(item);
+        if (modalCaption) {
+          modalCaption.textContent =
+            element.dataset.modalCaption || "";
+        }
       });
-    });
-  });
-
-  // 5. Signup Role Toggle (Show owner business fields only for Hall Owners)
-  const roleRadios = document.querySelectorAll('input[name="role"]');
-  const ownerFieldsBox = document.getElementById("owner-extra-fields");
-  if (roleRadios.length && ownerFieldsBox) {
-    function toggleOwnerFields() {
-      const selected = document.querySelector('input[name="role"]:checked');
-      if (selected && selected.value === "owner") {
-        ownerFieldsBox.classList.remove("d-none");
-      } else {
-        ownerFieldsBox.classList.add("d-none");
-      }
     }
+  );
+
+
+  // 4. Hall owner image upload previews
+
+  document.querySelectorAll("input[data-image-preview]").forEach(
+    function (input) {
+      const previewContainer = document.getElementById(
+        input.dataset.imagePreview
+      );
+
+      if (!previewContainer) {
+        return;
+      }
+
+      input.addEventListener("change", function () {
+        previewContainer.innerHTML = "";
+
+        const files = Array.from(input.files || []);
+
+        files.slice(0, 8).forEach(function (file) {
+          if (!file.type.startsWith("image/")) {
+            return;
+          }
+
+          const item = document.createElement("div");
+          item.className = "lama-upload-preview-item";
+
+          const image = document.createElement("img");
+          image.className = "lama-upload-preview-thumb";
+          image.alt = file.name;
+
+          const objectUrl = URL.createObjectURL(file);
+          image.src = objectUrl;
+
+          image.onload = function () {
+            URL.revokeObjectURL(objectUrl);
+          };
+
+          const label = document.createElement("div");
+          label.className =
+            "text-muted-lama text-truncate";
+          label.style.fontSize = "0.7rem";
+          label.textContent = file.name;
+
+          item.appendChild(image);
+          item.appendChild(label);
+
+          previewContainer.appendChild(item);
+        });
+      });
+    }
+  );
+
+
+  // 5. Registration account type toggle
+
+  const roleRadios = document.querySelectorAll(
+    'input[name="account_type"], input[name="role"]'
+  );
+
+  const ownerFields = document.getElementById("owner-extra-fields");
+
+  if (roleRadios.length && ownerFields) {
+    function updateOwnerFields() {
+      const selected = document.querySelector(
+        'input[name="account_type"]:checked, input[name="role"]:checked'
+      );
+
+      const isOwner = selected && (
+        selected.value === "hall_owner" ||
+        selected.value === "owner"
+      );
+
+      ownerFields.classList.toggle("d-none", !isOwner);
+    }
+
     roleRadios.forEach(function (radio) {
-      radio.addEventListener("change", toggleOwnerFields);
+      radio.addEventListener("change", updateOwnerFields);
     });
-    toggleOwnerFields();
+
+    updateOwnerFields();
   }
 
-  // 6. Signup Live Password Checklist
-  const pwInput = document.getElementById("id_signup_password");
-  if (pwInput) {
-    const ruleLen = document.getElementById("pw-rule-len");
-    const ruleUpper = document.getElementById("pw-rule-upper");
-    const ruleNum = document.getElementById("pw-rule-num");
 
-    pwInput.addEventListener("input", function () {
-      const val = pwInput.value;
-      updateRule(ruleLen, val.length >= 8);
-      updateRule(ruleUpper, /[A-Z]/.test(val));
-      updateRule(ruleNum, /[0-9]/.test(val));
-    });
+  // 6. Registration password checklist
+
+  const passwordInput =
+    document.getElementById("id_password1") ||
+    document.getElementById("id_signup_password");
+
+  function updatePasswordRule(element, passed) {
+    if (!element) {
+      return;
+    }
+
+    element.classList.toggle("pw-rule-pass", passed);
+    element.classList.toggle("pw-rule-pending", !passed);
   }
 
-  function updateRule(el, passed) {
-    if (!el) return;
-    el.classList.toggle("pw-rule-pass", passed);
-    el.classList.toggle("pw-rule-pending", !passed);
+  if (passwordInput) {
+    const lengthRule = document.getElementById("pw-rule-len");
+    const uppercaseRule = document.getElementById("pw-rule-upper");
+    const numberRule = document.getElementById("pw-rule-num");
+
+    function updatePasswordChecklist() {
+      const value = passwordInput.value;
+
+      updatePasswordRule(lengthRule, value.length >= 8);
+      updatePasswordRule(uppercaseRule, /[A-Z]/.test(value));
+      updatePasswordRule(numberRule, /[0-9]/.test(value));
+    }
+
+    passwordInput.addEventListener(
+      "input",
+      updatePasswordChecklist
+    );
+
+    updatePasswordChecklist();
   }
 
-  // 7. Show/Hide Password Toggle Button
-  document.querySelectorAll("[data-toggle-password]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const target = document.getElementById(btn.dataset.togglePassword);
-      if (!target) return;
-      target.type = target.type === "password" ? "text" : "password";
-      btn.textContent = target.type === "password" ? "Show" : "Hide";
-    });
-  });
 
-  // 8. Print Confirmation / Receipt Action
-  const printBtn = document.getElementById("btn-print-receipt");
-  if (printBtn) {
-    printBtn.addEventListener("click", function () {
+  // 7. Show and hide password buttons
+
+  document.querySelectorAll("[data-toggle-password]").forEach(
+    function (button) {
+      button.addEventListener("click", function () {
+        const target = document.getElementById(
+          button.dataset.togglePassword
+        );
+
+        if (!target) {
+          return;
+        }
+
+        target.type =
+          target.type === "password" ? "text" : "password";
+
+        button.textContent =
+          target.type === "password" ? "Show" : "Hide";
+      });
+    }
+  );
+
+
+  // 8. Print booking confirmation or receipt
+
+  const printButton = document.getElementById("btn-print-receipt");
+
+  if (printButton) {
+    printButton.addEventListener("click", function () {
       window.print();
     });
   }
 
-  // 9. Live Visual Booking Progress Indicator (Steps 1-4 on book.html)
-  const bookingStepper = document.getElementById("lama-booking-stepper");
-  if (bookingStepper && hallSelect && dateInput) {
-    const stepItems = bookingStepper.querySelectorAll(".lama-step");
-    const nameInput = document.getElementById("id_customer_name");
-    const emailInput = document.getElementById("id_customer_email");
-    const phoneInput = document.getElementById("id_customer_phone");
-    const guestsField = document.getElementById("id_guests");
-    let interactedWithExtras = false;
-    let interactedWithDetails = false;
 
-    function updateBookingStepper() {
-      const hasHall = Boolean(hallSelect.value);
-      const hasDate = Boolean(dateInput.value);
-      const hasPackageOrService = Boolean(
-        (packageSelect && packageSelect.value) ||
-        Array.from(serviceBoxes).some(function (box) { return box.checked; })
-      );
-      const hasDetails = Boolean(
-        nameInput && nameInput.value.trim() &&
-        emailInput && emailInput.value.trim() &&
-        phoneInput && phoneInput.value.trim() &&
-        guestsField && guestsField.value.trim()
-      );
+  // 9. Confirmation modal for important actions
 
-      // Determine which step (1-4) is currently active on the booking page
-      let activeStep = 1;
-      if (hasHall && !hasDate) {
-        activeStep = 2;
-      } else if (hasHall && hasDate && !(interactedWithDetails || hasPackageOrService || interactedWithExtras)) {
-        activeStep = 3;
-      } else if (hasHall && hasDate) {
-        activeStep = 4;
-      }
+  const confirmModalElement = document.getElementById(
+    "lamaConfirmModal"
+  );
 
-      stepItems.forEach(function (item) {
-        const stepNum = Number(item.dataset.step);
-        const circle = item.querySelector(".lama-step-circle");
-        item.classList.remove("is-completed", "is-active");
+  if (
+    confirmModalElement &&
+    typeof window.bootstrap !== "undefined"
+  ) {
+    const confirmModal = new window.bootstrap.Modal(
+      confirmModalElement
+    );
 
-        const isCompleted =
-          stepNum < activeStep ||
-          (stepNum === 4 && hasHall && hasDate && hasDetails && interactedWithDetails);
+    const titleElement = document.getElementById(
+      "lamaConfirmTitle"
+    );
 
-        if (stepNum === activeStep) {
-          item.classList.add("is-active");
-          if (circle) circle.textContent = String(stepNum);
-        } else if (isCompleted && stepNum <= 4) {
-          item.classList.add("is-completed");
-          if (circle) {
-            circle.innerHTML = '<i class="fa-solid fa-check"></i>';
-          }
-        } else {
-          if (circle) circle.textContent = String(stepNum);
-        }
-      });
-    }
+    const messageElement = document.getElementById(
+      "lamaConfirmMessage"
+    );
 
-    hallSelect.addEventListener("change", updateBookingStepper);
-    dateInput.addEventListener("change", updateBookingStepper);
-    if (packageSelect) {
-      packageSelect.addEventListener("change", function () {
-        interactedWithExtras = true;
-        updateBookingStepper();
-      });
-    }
-    serviceBoxes.forEach(function (box) {
-      box.addEventListener("change", function () {
-        interactedWithExtras = true;
-        updateBookingStepper();
-      });
-    });
-    [nameInput, emailInput, phoneInput, guestsField].forEach(function (field) {
-      if (!field) return;
-      field.addEventListener("focus", function () {
-        interactedWithDetails = true;
-        updateBookingStepper();
-      });
-      field.addEventListener("input", updateBookingStepper);
-    });
+    const warningElement = document.getElementById(
+      "lamaConfirmWarning"
+    );
 
-    updateBookingStepper();
-  }
+    const proceedButton = document.getElementById(
+      "lamaConfirmProceedBtn"
+    );
 
-  // 10. Reusable Bootstrap 5 Confirmation Modal for Important & Destructive Actions
-  const confirmModalEl = document.getElementById("lamaConfirmModal");
-  if (confirmModalEl && typeof window.bootstrap !== "undefined") {
-    const confirmModal = new window.bootstrap.Modal(confirmModalEl);
-    const titleEl = document.getElementById("lamaConfirmTitle");
-    const messageEl = document.getElementById("lamaConfirmMessage");
-    const warningEl = document.getElementById("lamaConfirmWarning");
-    const proceedBtn = document.getElementById("lamaConfirmProceedBtn");
-    const cancelBtn = document.getElementById("lamaConfirmCancelBtn");
+    const cancelButton = document.getElementById(
+      "lamaConfirmCancelBtn"
+    );
+
     let pendingForm = null;
 
-    document.querySelectorAll("form[data-confirm-form]").forEach(function (form) {
-      form.addEventListener("submit", function (event) {
-        if (form.dataset.confirmed === "true") {
-          form.dataset.confirmed = "false";
+    document.querySelectorAll("form[data-confirm-form]").forEach(
+      function (form) {
+        form.addEventListener("submit", function (event) {
+
+          // Allow the form to continue after confirmation.
+          if (form.dataset.confirmed === "true") {
+            form.dataset.confirmed = "false";
+            return;
+          }
+
+          event.preventDefault();
+          pendingForm = form;
+
+          if (titleElement) {
+            titleElement.textContent =
+              form.dataset.confirmTitle || "Confirm Action";
+          }
+
+          if (messageElement) {
+            messageElement.textContent =
+              form.dataset.confirmMessage ||
+              "Are you sure you want to continue?";
+          }
+
+          if (warningElement) {
+            const warning = form.dataset.confirmWarning || "";
+
+            warningElement.textContent = warning;
+            warningElement.classList.toggle(
+              "d-none",
+              !warning
+            );
+          }
+
+          if (proceedButton) {
+            proceedButton.textContent =
+              form.dataset.confirmBtn || "Confirm";
+          }
+
+          if (cancelButton) {
+            cancelButton.textContent =
+              form.dataset.confirmCancel || "Go Back";
+          }
+
+          confirmModal.show();
+        });
+      }
+    );
+
+    if (proceedButton) {
+      proceedButton.addEventListener("click", function () {
+        if (!pendingForm) {
           return;
         }
-        event.preventDefault();
-        pendingForm = form;
 
-        if (titleEl) {
-          titleEl.textContent = form.dataset.confirmTitle || "Confirm Action";
-        }
-        if (messageEl) {
-          messageEl.textContent = form.dataset.confirmMessage || "Are you sure you want to continue?";
-        }
-        if (warningEl) {
-          const warnText = form.dataset.confirmWarning || "";
-          if (warnText) {
-            warningEl.textContent = warnText;
-            warningEl.classList.remove("d-none");
-          } else {
-            warningEl.textContent = "";
-            warningEl.classList.add("d-none");
-          }
-        }
-        if (proceedBtn) {
-          proceedBtn.textContent = form.dataset.confirmBtn || "Confirm";
-        }
-        if (cancelBtn) {
-          cancelBtn.textContent = form.dataset.confirmCancel || "Go Back";
-        }
-        confirmModal.show();
-      });
-    });
-
-    if (proceedBtn) {
-      proceedBtn.addEventListener("click", function () {
-        if (!pendingForm) return;
-        const formToSubmit = pendingForm;
+        const form = pendingForm;
         pendingForm = null;
-        formToSubmit.dataset.confirmed = "true";
+
         confirmModal.hide();
-        formToSubmit.submit();
+
+        // requestSubmit preserves normal browser form validation.
+        form.dataset.confirmed = "true";
+        form.requestSubmit();
       });
     }
   }
 
-  // 13. Brief Client-Side Notice When Downloading a Receipt File
-  const liveNoticeEl = document.getElementById("lama-live-notice");
-  if (liveNoticeEl) {
-    document.querySelectorAll("[data-download-feedback]").forEach(function (link) {
-      link.addEventListener("click", function () {
-        const msg = link.dataset.downloadFeedback || "Your receipt download has started.";
-        liveNoticeEl.innerHTML = "";
 
-        const alertDiv = document.createElement("div");
-        alertDiv.className = "alert lama-alert lama-alert-success alert-dismissible fade show d-flex align-items-start gap-2 mb-2";
-        alertDiv.setAttribute("role", "alert");
+  // 10. Receipt download feedback notice
 
-        const iconSpan = document.createElement("span");
-        iconSpan.className = "lama-alert-icon";
-        iconSpan.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i>';
+  const liveNotice = document.getElementById("lama-live-notice");
 
-        const textDiv = document.createElement("div");
-        textDiv.className = "small flex-grow-1";
-        textDiv.textContent = msg;
+  if (liveNotice) {
+    document.querySelectorAll("[data-download-feedback]").forEach(
+      function (link) {
+        link.addEventListener("click", function () {
+          const message =
+            link.dataset.downloadFeedback ||
+            "Your receipt download has started.";
 
-        const closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.className = "btn-close";
-        closeBtn.setAttribute("data-bs-dismiss", "alert");
-        closeBtn.setAttribute("aria-label", "Close");
+          liveNotice.innerHTML = "";
 
-        alertDiv.appendChild(iconSpan);
-        alertDiv.appendChild(textDiv);
-        alertDiv.appendChild(closeBtn);
-        liveNoticeEl.appendChild(alertDiv);
-        liveNoticeEl.classList.remove("d-none");
-      });
-    });
+          const alert = document.createElement("div");
+
+          alert.className =
+            "alert lama-alert lama-alert-success " +
+            "alert-dismissible fade show d-flex " +
+            "align-items-start gap-2 mb-2";
+
+          alert.setAttribute("role", "alert");
+
+          const icon = document.createElement("span");
+          icon.className = "lama-alert-icon";
+          icon.innerHTML =
+            '<i class="fa-solid fa-file-arrow-down"></i>';
+
+          const text = document.createElement("div");
+          text.className = "small flex-grow-1";
+          text.textContent = message;
+
+          const closeButton = document.createElement("button");
+          closeButton.type = "button";
+          closeButton.className = "btn-close";
+          closeButton.setAttribute("data-bs-dismiss", "alert");
+          closeButton.setAttribute("aria-label", "Close");
+
+          alert.appendChild(icon);
+          alert.appendChild(text);
+          alert.appendChild(closeButton);
+
+          liveNotice.appendChild(alert);
+          liveNotice.classList.remove("d-none");
+        });
+      }
+    );
   }
 
-  // 14. Subtle Scroll-Reveal for Editorial Sections (respects reduced motion)
-  const revealEls = document.querySelectorAll(".lama-reveal");
-  if (revealEls.length) {
-    const prefersReduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || typeof window.IntersectionObserver === "undefined") {
-      revealEls.forEach(function (el) {
-        el.classList.add("is-visible");
+
+  // 11. Scroll reveal animation
+
+  const revealElements = document.querySelectorAll(".lama-reveal");
+
+  if (revealElements.length) {
+    const prefersReducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (
+      prefersReducedMotion ||
+      typeof window.IntersectionObserver === "undefined"
+    ) {
+      revealElements.forEach(function (element) {
+        element.classList.add("is-visible");
       });
     } else {
-      const observer = new window.IntersectionObserver(
+      const observer = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {
@@ -780,24 +737,46 @@ document.addEventListener("DOMContentLoaded", function () {
         },
         { threshold: 0.08 }
       );
-      revealEls.forEach(function (el) {
-        observer.observe(el);
+
+      revealElements.forEach(function (element) {
+        observer.observe(element);
       });
     }
   }
 
-  // 15. Subtle Loading Label on Primary Submit Buttons (opt-in via data-loading-text on form or button)
+
+  // 12. Loading labels on form submit buttons
+
   document.querySelectorAll("form").forEach(function (form) {
-    if (form.hasAttribute("data-confirm-form")) return;
+    if (form.hasAttribute("data-confirm-form")) {
+      return;
+    }
+
     form.addEventListener("submit", function () {
-      const btn =
-        form.querySelector("button[type='submit'][data-loading-text]") ||
-        (form.dataset.loadingText ? form.querySelector("button[type='submit']") : null);
-      if (!btn || btn.disabled) return;
-      const loadingLabel = btn.dataset.loadingText || form.dataset.loadingText;
-      if (!loadingLabel) return;
-      btn.disabled = true;
-      btn.textContent = loadingLabel;
+      const button =
+        form.querySelector(
+          "button[type='submit'][data-loading-text]"
+        ) ||
+        (
+          form.dataset.loadingText
+            ? form.querySelector("button[type='submit']")
+            : null
+        );
+
+      if (!button || button.disabled) {
+        return;
+      }
+
+      const loadingText =
+        button.dataset.loadingText || form.dataset.loadingText;
+
+      if (!loadingText) {
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = loadingText;
     });
   });
+
 });
