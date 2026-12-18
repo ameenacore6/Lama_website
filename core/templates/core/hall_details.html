@@ -1,3 +1,4 @@
+
 {% extends "core/base.html" %}
 {% load static %}
 
@@ -5,7 +6,7 @@
 
 {% block content %}
 
-  <!-- Full-Bleed Venue Hero Starting Behind the Fixed Navbar -->
+  <!-- Full-Bleed Venue Hero -->
   <section
     class="{% if hall_images %}lama-hero-full{% else %}lama-hero-editorial{% endif %}"
     style="margin-top: -86px; min-height: 500px; overflow: hidden;">
@@ -13,7 +14,11 @@
     {% if hall_images %}
       {% for img in hall_images|slice:":1" %}
         <img
-          src="{% static img.image_path %}"
+          {% if img.image_path|slice:":5" == "core/" %}
+            src="{% static img.image_path %}"
+          {% else %}
+            src="/media/{{ img.image_path|urlencode }}"
+          {% endif %}
           alt="{{ img.alt_text|default:hall.name }}"
           class="video-hero-background"
           aria-hidden="true">
@@ -22,6 +27,7 @@
     {% endif %}
 
     <div class="container lama-hero-content" style="z-index: 2;">
+
       <!-- Breadcrumb -->
       <nav aria-label="Breadcrumb" class="mb-3">
         <div class="d-flex flex-wrap align-items-center gap-2 small" style="color: #E7DDD0;">
@@ -35,10 +41,12 @@
 
       <div class="row align-items-end g-4">
         <div class="col-lg-8">
+
           <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <span class="lama-hero-eyebrow">
               {{ hall.area }} &middot; Kingdom of Bahrain
             </span>
+
             {% if hall.is_featured %}
               <span class="lama-status lama-status-accent">Featured Venue</span>
             {% endif %}
@@ -55,10 +63,12 @@
               <i class="fa-solid fa-calendar-check me-1" aria-hidden="true"></i>
               Book This Hall &mdash; {{ hall.price }} BHD/day
             </a>
+
             <a href="#venue-gallery" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
               <i class="fa-regular fa-images me-1" aria-hidden="true"></i>
               View Gallery ({{ hall_images|length }})
             </a>
+
             <a href="{% url 'hall_search' %}" class="btn-lama-nav-ghost text-nowrap">
               <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>
               All Halls
@@ -66,21 +76,26 @@
           </div>
         </div>
 
-        <!-- Hero Right Quick Rating & Price Pill Card -->
+        <!-- Quick Rating and Price Card -->
         <div class="col-lg-4 d-none d-lg-block">
           <div class="p-4"
                style="background-color: rgba(37, 37, 37, 0.72); border: 1px solid rgba(232, 223, 211, 0.24); border-radius: 16px; backdrop-filter: blur(8px);">
+
             <div class="d-flex justify-content-between align-items-center pb-3 mb-3"
                  style="border-bottom: 1px solid rgba(232, 223, 211, 0.2);">
+
               <div>
                 <div class="small" style="color: #D8CFC2;">Starting Rate</div>
                 <div class="h3 text-white mb-0 lama-num">
-                  {{ hall.price }} <span class="fs-6 fw-normal" style="color: #EAD8C3;">BHD / day</span>
+                  {{ hall.price }}
+                  <span class="fs-6 fw-normal" style="color: #EAD8C3;">BHD / day</span>
                 </div>
               </div>
+
               <div class="text-end">
                 <div class="fw-bold text-white lama-num">
-                  <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }} / 5
+                  <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>
+                  {{ hall.rating_avg }} / 5
                 </div>
                 <div class="small" style="color: #D8CFC2;">
                   {{ reviews|length }} review{{ reviews|length|pluralize }}
@@ -93,21 +108,24 @@
                 <span>Maximum Capacity</span>
                 <strong class="text-white lama-num">{{ hall.max_capacity }} guests</strong>
               </div>
+
               <div class="d-flex justify-content-between">
                 <span>Booking Length</span>
                 <strong class="text-white">1 &ndash; 5 consecutive days</strong>
               </div>
+
               <div class="d-flex justify-content-between">
                 <span>Listing Status</span>
                 <strong class="text-white">Verified &amp; Approved</strong>
               </div>
             </div>
+
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Smooth Wave Transition into Cream Canvas -->
+    <!-- Wave Transition -->
     <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
       <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
         <path d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z" fill="#F7F3ED"></path>
@@ -116,118 +134,173 @@
   </section>
 
 
-  <!-- At-a-Glance Venue Highlights Bar -->
+  <!-- Venue Highlights -->
   <section class="pt-4 pb-2">
     <div class="container">
       <div class="row g-3">
+
         <div class="col-6 col-lg-3">
           <div class="lama-kpi-card">
             <div class="lama-kpi-label">Daily Rate</div>
-            <div class="lama-kpi-value">{{ hall.price }} <span class="fs-6 fw-semibold text-brown-lama">BHD</span></div>
+            <div class="lama-kpi-value">
+              {{ hall.price }} <span class="fs-6 fw-semibold text-brown-lama">BHD</span>
+            </div>
           </div>
         </div>
+
         <div class="col-6 col-lg-3">
           <div class="lama-kpi-card">
             <div class="lama-kpi-label">Guest Capacity</div>
-            <div class="lama-kpi-value">{{ hall.max_capacity }} <span class="fs-6 fw-semibold text-brown-lama">max</span></div>
+            <div class="lama-kpi-value">
+              {{ hall.max_capacity }} <span class="fs-6 fw-semibold text-brown-lama">max</span>
+            </div>
           </div>
         </div>
+
         <div class="col-6 col-lg-3">
           <div class="lama-kpi-card">
             <div class="lama-kpi-label">Guest Rating</div>
             <div class="lama-kpi-value">
-              <i class="fa-solid fa-star lama-star-filled fs-5 me-1" aria-hidden="true"></i>{{ hall.rating_avg }}
+              <i class="fa-solid fa-star lama-star-filled fs-5 me-1" aria-hidden="true"></i>
+              {{ hall.rating_avg }}
               <span class="fs-6 fw-semibold text-brown-lama">/ 5</span>
             </div>
           </div>
         </div>
+
         <div class="col-6 col-lg-3">
           <div class="lama-kpi-card">
             <div class="lama-kpi-label">Stay Duration</div>
-            <div class="lama-kpi-value">1&ndash;5 <span class="fs-6 fw-semibold text-brown-lama">days</span></div>
+            <div class="lama-kpi-value">
+              1&ndash;5 <span class="fs-6 fw-semibold text-brown-lama">days</span>
+            </div>
           </div>
         </div>
+
       </div>
     </div>
   </section>
 
 
-  <!-- Main Detail Content + Sticky Booking Panel -->
+  <!-- Main Detail Content -->
   <section class="py-4 pb-5">
     <div class="container">
       <div class="row g-4 align-items-start">
 
-        <!-- Left Column: Gallery, Overview, Amenities, Location, Policies & Reviews -->
+        <!-- Left Column -->
         <div class="col-lg-8 d-grid gap-4">
 
-          <!-- Interactive Photo Gallery Carousel + Thumbnails -->
+          <!-- Photo Gallery -->
           <div class="lama-card p-3 p-md-4" id="venue-gallery">
+
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
                 <span class="lama-eyebrow mb-1">Photo Gallery</span>
                 <h2 class="h4 mb-0">Inside {{ hall.name }}</h2>
               </div>
+
               {% if hall_images %}
                 <span class="small text-muted-lama">
-                  Click any photo to zoom &middot; {{ hall_images|length }} photo{{ hall_images|length|pluralize }}
+                  Click any photo to zoom &middot;
+                  {{ hall_images|length }} photo{{ hall_images|length|pluralize }}
                 </span>
               {% endif %}
             </div>
 
             {% if hall_images %}
-              <div id="hallPhotoCarousel" class="carousel slide lama-carousel-frame mb-3" data-bs-ride="false">
+
+              <div id="hallPhotoCarousel"
+                   class="carousel slide lama-carousel-frame mb-3"
+                   data-bs-ride="false">
+
                 <div class="carousel-inner">
+
                   {% for image in hall_images %}
                     <div class="carousel-item {% if forloop.first %}active{% endif %}">
+
                       <img
-                        src="{% static image.image_path %}"
+                        {% if image.image_path|slice:":5" == "core/" %}
+                          src="{% static image.image_path %}"
+                          data-modal-photo="{% static image.image_path %}"
+                        {% else %}
+                          src="/media/{{ image.image_path|urlencode }}"
+                          data-modal-photo="/media/{{ image.image_path|urlencode }}"
+                        {% endif %}
                         alt="{{ image.alt_text|default:hall.name }}"
                         class="lama-carousel-img"
                         data-bs-toggle="modal"
                         data-bs-target="#hallPhotoModal"
-                        data-modal-photo="{% static image.image_path %}"
                         data-modal-caption="{{ image.alt_text|default:hall.name }}"
                       >
+
                       {% if image.alt_text %}
                         <div class="carousel-caption d-none d-md-block pb-2">
                           <span class="lama-carousel-caption-bar">{{ image.alt_text }}</span>
                         </div>
                       {% endif %}
+
                     </div>
                   {% endfor %}
+
                 </div>
 
                 {% if hall_images|length > 1 %}
-                  <button class="carousel-control-prev" type="button" data-bs-target="#hallPhotoCarousel" data-bs-slide="prev" aria-label="Previous photo">
-                    <span class="lama-carousel-control"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></span>
+                  <button class="carousel-control-prev"
+                          type="button"
+                          data-bs-target="#hallPhotoCarousel"
+                          data-bs-slide="prev"
+                          aria-label="Previous photo">
+                    <span class="lama-carousel-control">
+                      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </span>
                   </button>
-                  <button class="carousel-control-next" type="button" data-bs-target="#hallPhotoCarousel" data-bs-slide="next" aria-label="Next photo">
-                    <span class="lama-carousel-control"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+
+                  <button class="carousel-control-next"
+                          type="button"
+                          data-bs-target="#hallPhotoCarousel"
+                          data-bs-slide="next"
+                          aria-label="Next photo">
+                    <span class="lama-carousel-control">
+                      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </span>
                   </button>
                 {% endif %}
+
               </div>
 
+              <!-- Gallery Thumbnails -->
               {% if hall_images|length > 1 %}
                 <div class="row g-2">
+
                   {% for image in hall_images %}
                     <div class="col-3 col-sm-2">
+
                       <button
                         type="button"
                         class="lama-gallery-thumb-btn {% if forloop.first %}is-active{% endif %}"
                         data-bs-target="#hallPhotoCarousel"
                         data-bs-slide-to="{{ forloop.counter0 }}"
                         aria-label="Show photo {{ forloop.counter }}">
+
                         <img
-                          src="{% static image.image_path %}"
+                          {% if image.image_path|slice:":5" == "core/" %}
+                            src="{% static image.image_path %}"
+                          {% else %}
+                            src="/media/{{ image.image_path|urlencode }}"
+                          {% endif %}
                           alt="{{ image.alt_text|default:hall.name }}"
                           class="lama-gallery-thumb-img"
                         >
+
                       </button>
                     </div>
                   {% endfor %}
+
                 </div>
               {% endif %}
+
             {% else %}
+
               <div class="lama-empty-state">
                 <div class="lama-empty-icon">
                   <i class="fa-regular fa-images" aria-hidden="true"></i>
@@ -237,11 +310,12 @@
                   The hall owner has not uploaded gallery images yet.
                 </p>
               </div>
+
             {% endif %}
           </div>
 
 
-          <!-- About This Venue & Supported Occasions -->
+          <!-- Venue Overview -->
           <div class="lama-card p-4">
             <span class="lama-eyebrow mb-1">Venue Overview</span>
             <h2 class="h4 mb-3">About {{ hall.name }}</h2>
@@ -257,6 +331,7 @@
 
             <div class="pt-3 border-top">
               <h3 class="h6 text-brown-lama mb-3">Ideal Occasions</h3>
+
               {% if hall.event_types %}
                 <div class="d-flex flex-wrap gap-2">
                   {% for event_type in hall.event_types %}
@@ -272,13 +347,15 @@
           </div>
 
 
-          <!-- Facilities Included -->
+          <!-- Facilities -->
           <div class="lama-card p-4">
+
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
                 <span class="lama-eyebrow mb-1">On-Site Amenities</span>
                 <h2 class="h4 mb-0">Facilities Included</h2>
               </div>
+
               {% if hall.facilities %}
                 <span class="small text-muted-lama lama-num">
                   {{ hall.facilities|length }} included feature{{ hall.facilities|length|pluralize }}
@@ -300,11 +377,13 @@
                 No specific facilities have been listed for this hall yet.
               </p>
             {% endif %}
+
           </div>
 
 
-          <!-- Location & Map Preview -->
+          <!-- Location -->
           <div class="lama-card p-4">
+
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
                 <span class="lama-eyebrow mb-1">Venue Address</span>
@@ -327,10 +406,12 @@
               <div class="lama-contact-icon">
                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
               </div>
+
               <div>
                 <div class="fw-semibold text-dark-lama mb-1">
                   {{ hall.area }}, Kingdom of Bahrain
                 </div>
+
                 <p class="small text-muted-lama mb-0">
                   {{ hall.location.address|default:"Exact street address will be confirmed upon booking." }}
                 </p>
@@ -346,22 +427,33 @@
                 src="https://maps.google.com/maps?q={{ hall.location.latitude }},{{ hall.location.longitude }}&z=15&output=embed">
               </iframe>
             {% endif %}
+
           </div>
 
 
-          <!-- Booking & Venue Policies (Accordion) -->
+          <!-- Booking Policies -->
           <div class="lama-card p-4">
             <span class="lama-eyebrow mb-1">Good to Know</span>
             <h2 class="h4 mb-3">Booking &amp; Venue Information</h2>
 
             <div class="accordion lama-faq-accordion" id="hallPoliciesAccordion">
+
               <div class="accordion-item">
                 <h3 class="accordion-header" id="policyHeading1">
-                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#policyCollapse1" aria-expanded="true" aria-controls="policyCollapse1">
+                  <button class="accordion-button"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#policyCollapse1"
+                          aria-expanded="true"
+                          aria-controls="policyCollapse1">
                     How is the booking total calculated?
                   </button>
                 </h3>
-                <div id="policyCollapse1" class="accordion-collapse collapse show" aria-labelledby="policyHeading1" data-bs-parent="#hallPoliciesAccordion">
+
+                <div id="policyCollapse1"
+                     class="accordion-collapse collapse show"
+                     aria-labelledby="policyHeading1"
+                     data-bs-parent="#hallPoliciesAccordion">
                   <div class="accordion-body small">
                     Hall rental is charged at <strong>{{ hall.price }} BHD per day</strong> for 1 to 5 consecutive days.
                     Any optional services or event packages you choose during booking are itemized clearly before checkout.
@@ -371,11 +463,20 @@
 
               <div class="accordion-item">
                 <h3 class="accordion-header" id="policyHeading2">
-                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#policyCollapse2" aria-expanded="false" aria-controls="policyCollapse2">
+                  <button class="accordion-button collapsed"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#policyCollapse2"
+                          aria-expanded="false"
+                          aria-controls="policyCollapse2">
                     What payment methods are accepted?
                   </button>
                 </h3>
-                <div id="policyCollapse2" class="accordion-collapse collapse" aria-labelledby="policyHeading2" data-bs-parent="#hallPoliciesAccordion">
+
+                <div id="policyCollapse2"
+                     class="accordion-collapse collapse"
+                     aria-labelledby="policyHeading2"
+                     data-bs-parent="#hallPoliciesAccordion">
                   <div class="accordion-body small">
                     Complete your reservation securely using <strong>BenefitPay</strong> or <strong>Credit / Debit Card</strong>.
                     You will immediately receive a booking reference code and receipt under My Bookings.
@@ -385,11 +486,20 @@
 
               <div class="accordion-item mb-0">
                 <h3 class="accordion-header" id="policyHeading3">
-                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#policyCollapse3" aria-expanded="false" aria-controls="policyCollapse3">
+                  <button class="accordion-button collapsed"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#policyCollapse3"
+                          aria-expanded="false"
+                          aria-controls="policyCollapse3">
                     Can I add catering, photography, or floral services?
                   </button>
                 </h3>
-                <div id="policyCollapse3" class="accordion-collapse collapse" aria-labelledby="policyHeading3" data-bs-parent="#hallPoliciesAccordion">
+
+                <div id="policyCollapse3"
+                     class="accordion-collapse collapse"
+                     aria-labelledby="policyHeading3"
+                     data-bs-parent="#hallPoliciesAccordion">
                   <div class="accordion-body small">
                     Yes—when you click <strong>Book This Hall</strong>, you can pair {{ hall.name }} with additional
                     services or curated packages. You can also preview all add-ons on the
@@ -397,12 +507,14 @@
                   </div>
                 </div>
               </div>
+
             </div>
           </div>
 
 
           <!-- Customer Reviews -->
           <div class="lama-card p-4" id="venue-reviews">
+
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
               <div>
                 <span class="lama-eyebrow mb-1">Verified Feedback</span>
@@ -421,8 +533,10 @@
 
             {% if reviews %}
               <div class="d-grid gap-3">
+
                 {% for review in reviews %}
                   <article class="p-3 rounded-3 bg-cream border">
+
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                       <div class="fw-semibold text-dark-lama">
                         <i class="fa-solid fa-circle-user me-1 text-brown-lama" aria-hidden="true"></i>
@@ -434,6 +548,7 @@
                           <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>
                           {{ review.rating }} / 5
                         </span>
+
                         <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
                         <span>{{ review.created_at|date:"d M Y" }}</span>
                       </div>
@@ -442,10 +557,13 @@
                     <p class="small text-muted-lama mb-0">
                       {{ review.comment }}
                     </p>
+
                   </article>
                 {% endfor %}
+
               </div>
             {% else %}
+
               <div class="lama-empty-state">
                 <div class="lama-empty-icon">
                   <i class="fa-regular fa-star" aria-hidden="true"></i>
@@ -455,14 +573,17 @@
                   Be the first guest to share feedback after booking {{ hall.name }}.
                 </p>
               </div>
+
             {% endif %}
+
           </div>
 
         </div>
 
 
-        <!-- Right Column: Sticky Booking Summary & Support Panel -->
+        <!-- Right Column: Booking Summary -->
         <aside class="col-lg-4">
+
           <div class="lama-card lama-summary-panel overflow-hidden">
 
             <div class="lama-hall-banner lama-hall-banner-dark">
@@ -477,7 +598,9 @@
             </div>
 
             <div class="p-4">
+
               <div class="d-grid gap-2 small mb-4">
+
                 <div class="d-flex justify-content-between py-2 border-bottom">
                   <span class="text-muted-lama">Area</span>
                   <strong class="text-dark-lama">{{ hall.area }}</strong>
@@ -491,7 +614,8 @@
                 <div class="d-flex justify-content-between py-2 border-bottom">
                   <span class="text-muted-lama">Average Rating</span>
                   <strong class="text-dark-lama lama-num">
-                    <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }} / 5
+                    <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>
+                    {{ hall.rating_avg }} / 5
                   </strong>
                 </div>
 
@@ -504,26 +628,34 @@
                   <span class="text-muted-lama">Payment</span>
                   <strong class="text-dark-lama">BenefitPay &amp; Card</strong>
                 </div>
+
               </div>
 
               <div class="d-grid gap-2 mb-3">
+
                 <a href="{% url 'create_booking' hall.pk %}" class="btn btn-lama-dark w-100">
                   <i class="fa-solid fa-calendar-plus me-1" aria-hidden="true"></i>
                   Book This Hall
                 </a>
+
                 <a href="{% url 'services' %}" class="btn btn-sm btn-lama-outline w-100">
                   <i class="fa-solid fa-concierge-bell me-1" aria-hidden="true"></i>
                   Explore Add-On Services
                 </a>
+
               </div>
 
-              <!-- Quick Bahrain Support Box -->
+              <!-- Support Information -->
               <div class="p-3 rounded-3 bg-cream border small mb-3">
-                <div class="fw-semibold text-dark-lama mb-1">Questions before booking?</div>
+                <div class="fw-semibold text-dark-lama mb-1">
+                  Questions before booking?
+                </div>
+
                 <div class="text-muted-lama mb-1">
                   <i class="fa-solid fa-phone me-1 text-brown-lama" aria-hidden="true"></i>
                   <a href="tel:+97339993999" class="text-brown-lama">+973 3999 3999</a>
                 </div>
+
                 <div class="text-muted-lama">
                   <i class="fa-regular fa-envelope me-1 text-brown-lama" aria-hidden="true"></i>
                   <a href="mailto:info@lama.bh" class="text-brown-lama">info@lama.bh</a>
@@ -538,27 +670,50 @@
                   </a>
                 </div>
               {% endif %}
-            </div>
 
+            </div>
           </div>
+
         </aside>
 
       </div>
     </div>
   </section>
 
-  <!-- Full-Screen Photo Zoom Modal (Already Wired in scripts.js) -->
-  <div class="modal fade no-print" id="hallPhotoModal" tabindex="-1" aria-labelledby="hallPhotoModalLabel" aria-hidden="true">
+
+  <!-- Full-Screen Photo Zoom Modal -->
+  <div class="modal fade no-print"
+       id="hallPhotoModal"
+       tabindex="-1"
+       aria-labelledby="hallPhotoModalLabel"
+       aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content lama-confirm-modal overflow-hidden">
+
         <div class="modal-header border-bottom">
-          <h2 class="modal-title h6 fw-bold mb-0" id="hallPhotoModalLabel">{{ hall.name }}</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h2 class="modal-title h6 fw-bold mb-0" id="hallPhotoModalLabel">
+            {{ hall.name }}
+          </h2>
+
+          <button type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close">
+          </button>
         </div>
+
         <div class="modal-body p-3 text-center">
-          <img id="hall-modal-photo" src="" alt="" class="img-fluid rounded-3" style="max-height: 70vh; object-fit: contain;">
+          <img
+            id="hall-modal-photo"
+            src=""
+            alt=""
+            class="img-fluid rounded-3"
+            style="max-height: 70vh; object-fit: contain;">
+
           <p id="hall-modal-caption" class="small text-muted-lama mt-2 mb-0"></p>
         </div>
+
       </div>
     </div>
   </div>
