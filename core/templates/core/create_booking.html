@@ -5,27 +5,65 @@
 
 {% block content %}
   <!-- Page Header -->
-  <section class="lama-page-header">
-    <div class="container">
+ <!-- Redesigned Venue Reservation Hero Header (Starts Behind Navbar) -->
+  <section class="lama-hero-editorial" style="margin-top: -86px; min-height: 360px; padding-top: 120px; padding-bottom: 84px;">
+    <div class="container lama-hero-content">
+
+      <!-- Breadcrumb -->
       <nav aria-label="Breadcrumb" class="mb-3">
-        <div class="lama-meta-line">
-          <a href="{% url 'home' %}" class="text-brown-lama">Home</a>
-          <span class="lama-meta-sep" aria-hidden="true">/</span>
-          <a href="{% url 'hall_search' %}" class="text-brown-lama">Explore Halls</a>
-          <span class="lama-meta-sep" aria-hidden="true">/</span>
-          <a href="{% url 'hall_details' hall.pk %}" class="text-brown-lama">{{ hall.name }}</a>
-          <span class="lama-meta-sep" aria-hidden="true">/</span>
-          <span class="text-dark-lama fw-semibold">Book Hall</span>
+        <div class="d-flex flex-wrap align-items-center gap-2 small" style="color: #E7DDD0;">
+          <a href="{% url 'home' %}" class="text-decoration-none" style="color: #EAD8C3;">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="{% url 'hall_search' %}" class="text-decoration-none" style="color: #EAD8C3;">Explore Halls</a>
+          <span aria-hidden="true">/</span>
+          <a href="{% url 'hall_details' hall.pk %}" class="text-decoration-none" style="color: #EAD8C3;">{{ hall.name }}</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white fw-semibold">Book Hall</span>
         </div>
       </nav>
 
-      <span class="lama-eyebrow mb-1">Venue Reservation</span>
-      <h1 class="mb-1">Book {{ hall.name }}</h1>
-      <p class="text-muted-lama mb-0">
-        {{ hall.area }} &middot; Daily Hall Rate:
-        <strong class="text-dark-lama lama-num">{{ hall.price }} BHD</strong>
-        &middot; Up to <span class="lama-num">{{ hall.max_capacity }}</span> guests
-      </p>
+      <div class="row align-items-end g-4">
+        <div class="col-lg-8">
+          <span class="lama-hero-eyebrow mb-2">
+            Venue Reservation &middot; Step 1 of 3
+          </span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 3.6vw, 2.9rem);">
+            Book {{ hall.name }}
+          </h1>
+          <p class="lama-hero-lead mb-0">
+            Choose your event dates, optional package, and extra services in {{ hall.area }} before continuing to checkout.
+          </p>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="p-3 p-md-4"
+               style="background-color: rgba(247, 243, 237, 0.1); border: 1px solid rgba(232, 223, 211, 0.24); border-radius: 16px; backdrop-filter: blur(6px);">
+            <div class="d-flex justify-content-between align-items-baseline pb-2 mb-2"
+                 style="border-bottom: 1px solid rgba(232, 223, 211, 0.2);">
+              <span class="small" style="color: #D8CFC2;">Daily Rate</span>
+              <strong class="h4 text-white mb-0 lama-num">
+                {{ hall.price }} <span class="fs-6 fw-normal" style="color: #EAD8C3;">BHD</span>
+              </strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1" style="color: #EAE2D6;">
+              <span>Location</span>
+              <strong class="text-white">{{ hall.area }}</strong>
+            </div>
+            <div class="d-flex justify-content-between small" style="color: #EAE2D6;">
+              <span>Capacity</span>
+              <strong class="text-white lama-num">Up to {{ hall.max_capacity }} guests</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Smooth Wave Transition into Cream Canvas -->
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z" fill="#F7F3ED"></path>
+      </svg>
     </div>
   </section>
 

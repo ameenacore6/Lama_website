@@ -4,7 +4,7 @@
 
 {% block content %}
 
-  <!-- Hero Section -->
+  <!-- Hero Section (Preserved Layout + Live Top Venue Spotlight in Arch Card) -->
   <section class="lama-hero-editorial">
     <div class="container lama-hero-content">
       <div class="row align-items-center g-4 g-lg-5">
@@ -29,7 +29,6 @@
                 class="lama-hero-search-card p-3 p-md-4 lama-django-form">
 
             <div class="row g-3 align-items-end">
-
               <div class="col-md-4">
                 <label for="home-search-name">Hall Name</label>
                 <input type="text"
@@ -60,12 +59,10 @@
                   Search
                 </button>
               </div>
-
             </div>
           </form>
 
           <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
-
             <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2">
               Explore All Halls
               <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
@@ -81,45 +78,56 @@
                 Create an Account
               </a>
             {% endif %}
-
           </div>
         </div>
 
-        <!-- Hero Information Card -->
+        <!-- Hero Arch Card: Live Top-Rated Hall Spotlight -->
         <div class="col-lg-4 d-none d-lg-block">
           <div class="lama-hero-arch-card text-center">
-
             <div class="lama-hero-eyebrow mb-2">
-              Lama <span class="lama-brand-ar ms-1">لمة</span>
+              Top Rated Pick &middot; <span class="lama-brand-ar">لمة</span>
             </div>
 
-            <h2 class="h4 text-white mb-3">
-              Thoughtfully organized venue booking
-            </h2>
+            {% for top_hall in halls|dictsortreversed:"rating_avg"|slice:":1" %}
+              <h2 class="h4 text-white mb-2">
+                {{ top_hall.name }}
+              </h2>
 
-            <p class="small mb-4" style="color: #E7DDD0;">
-              Compare capacity, amenities, and daily rates across Bahrain, then reserve 1 to 5 consecutive days with transparent checkout.
-            </p>
+              <p class="small mb-3" style="color: #E7DDD0;">
+                <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>{{ top_hall.area }}
+                &middot;
+                <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ top_hall.rating_avg }} / 5
+              </p>
 
-            <div class="d-grid gap-2 text-start small pt-3"
-                 style="border-top: 1px solid rgba(232, 223, 211, 0.22);">
+              {% if top_hall.primary_image %}
+                <div class="mb-3 overflow-hidden" style="border-radius: 14px; height: 135px;">
+                  <img src="{% static top_hall.primary_image.image_path %}"
+                       alt="{{ top_hall.primary_image.alt_text|default:top_hall.name }}"
+                       class="w-100 h-100"
+                       style="object-fit: cover;">
+                </div>
+              {% endif %}
 
-              <div class="d-flex justify-content-between">
-                <span style="color: #D8CFC2;">Approved Venues</span>
-                <strong class="text-white lama-num">{{ halls|length }}</strong>
+              <div class="d-flex justify-content-between align-items-center small pt-3 mb-3"
+                   style="border-top: 1px solid rgba(232, 223, 211, 0.22);">
+                <span style="color: #D8CFC2;">Up to {{ top_hall.max_capacity }} guests</span>
+                <strong class="text-white lama-num">{{ top_hall.price }} BHD / day</strong>
               </div>
 
-              <div class="d-flex justify-content-between">
-                <span style="color: #D8CFC2;">Flexible Duration</span>
-                <strong class="text-white">1 &ndash; 5 Days</strong>
-              </div>
-
-              <div class="d-flex justify-content-between">
-                <span style="color: #D8CFC2;">Currency</span>
-                <strong class="text-white">BHD</strong>
-              </div>
-
-            </div>
+              <a href="{% url 'hall_details' top_hall.pk %}" class="btn btn-sm btn-lama-nav-cream w-100">
+                View Spotlight Venue <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+              </a>
+            {% empty %}
+              <h2 class="h4 text-white mb-3">
+                Curated venues across Bahrain
+              </h2>
+              <p class="small mb-4" style="color: #E7DDD0;">
+                Browse approved halls, compare amenities, and reserve online with transparent BHD pricing.
+              </p>
+              <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-nav-cream w-100">
+                Browse Venues
+              </a>
+            {% endfor %}
           </div>
         </div>
 
@@ -138,14 +146,10 @@
   <!-- Top-Rated Event Halls Section -->
   <section class="lama-section">
     <div class="container">
-
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-
         <div>
           <span class="lama-eyebrow mb-1">Top Rated Spaces</span>
-
           <h2 class="mb-1">Top-Rated Event Halls</h2>
-
           <p class="text-muted-lama mb-0 desc-max-md">
             Discover a selection of our highest-rated approved venues across Bahrain.
           </p>
@@ -155,75 +159,52 @@
           View &amp; Filter All Halls
           <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
         </a>
-
       </div>
 
       {% if halls %}
-
         <div class="row g-4">
-
           {% for hall in halls|dictsortreversed:"rating_avg"|slice:":3" %}
-
             <div class="col-md-6 col-lg-4">
+              <article class="lama-card lama-card-hover h-100 d-flex flex-column">
 
-              <article class="lama-card lama-card-hover h-100 d-flex flex-column" style="border-radius: 20px; overflow: hidden;">
-
-               
-<div class="position-relative" style="height: 230px; overflow: hidden; border-radius: 20px 20px 0 0;">
-    {% if hall.primary_image %}
-        <img
-            src="{% static hall.primary_image.image_path %}"
-            alt="{{ hall.primary_image.alt_text|default:hall.name }}"
-            class="w-100 h-100"
-            style="object-fit: cover;"
-        >
-    {% else %}
-        <div class="w-100 h-100 d-flex align-items-center justify-content-center"
-             style="background: #E8DFD3;">
-            <i class="fa-solid fa-building-columns fa-2x text-brown-lama"></i>
-        </div>
-    {% endif %}
-
-    <div class="position-absolute top-0 start-0 end-0 p-3 d-flex justify-content-between align-items-start">
-        <span class="badge bg-white text-dark">
-            <i class="fa-solid fa-location-dot me-1"></i>
-            {{ hall.area }}
-        </span>
-
-        {% if hall.is_featured %}
-            <span class="lama-status lama-status-accent">
-                Featured
-            </span>
-        {% endif %}
-    </div>
-
-</div>
-
-<div class="px-4 pt-3">
-    <h3 class="h5 mb-1 text-dark-lama">
-        <a href="{% url 'hall_details' hall.pk %}"
-           class="text-decoration-none text-dark-lama">
-            {{ hall.name }}
-        </a>
-    </h3>
-
-    <div class="lama-meta-line">
-        <span class="lama-num">
-            <i class="fa-solid fa-users me-1"></i>
-            Up to {{ hall.max_capacity }} guests
-        </span>
-
-        <span class="lama-meta-sep">&middot;</span>
-
-        <span class="lama-num">
-            <i class="fa-solid fa-star lama-star-filled me-1"></i>
-            {{ hall.rating_avg }} / 5
-        </span>
-    </div>
-</div>
-
+                <!-- Cover Image with Built-in Hover Zoom -->
+                <a href="{% url 'hall_details' hall.pk %}" class="lama-img-wrap d-block">
+                  {% if hall.primary_image %}
+                    <img
+                      src="{% static hall.primary_image.image_path %}"
+                      alt="{{ hall.primary_image.alt_text|default:hall.name }}"
+                      class="lama-card-photo"
+                    >
+                  {% else %}
+                    <div class="lama-card-photo bg-beige d-flex flex-column align-items-center justify-content-center gap-2 text-brown-lama">
+                      <i class="fa-solid fa-building-columns fa-2x opacity-75" aria-hidden="true"></i>
+                      <span class="small fw-semibold">{{ hall.area }}</span>
+                    </div>
+                  {% endif %}
+                </a>
 
                 <div class="p-4 d-flex flex-column flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div class="lama-meta-line">
+                      <span class="fw-semibold text-brown-lama">{{ hall.area }}</span>
+                      <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+                      <span class="lama-num">Up to {{ hall.max_capacity }} guests</span>
+                      <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+                      <span class="lama-num">
+                        <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }}
+                      </span>
+                    </div>
+
+                    {% if hall.is_featured %}
+                      <span class="lama-status lama-status-accent">Featured</span>
+                    {% endif %}
+                  </div>
+
+                  <h3 class="h5 lama-serif mb-2">
+                    <a href="{% url 'hall_details' hall.pk %}" class="text-decoration-none text-dark-lama">
+                      {{ hall.name }}
+                    </a>
+                  </h3>
 
                   {% if hall.event_types %}
                     <p class="small text-muted-lama mb-3">
@@ -233,7 +214,6 @@
                   {% endif %}
 
                   <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
-
                     <div>
                       <div class="lama-price-tag">
                         {{ hall.price }}
@@ -243,67 +223,56 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                      <a href="{% url 'hall_details' hall.pk %}"
-                         class="btn btn-sm btn-lama-outline text-nowrap">
+                      <a href="{% url 'hall_details' hall.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
                         Details
                       </a>
-
-                      <a href="{% url 'create_booking' hall.pk %}"
-                         class="btn btn-sm btn-lama-dark text-nowrap">
+                      <a href="{% url 'create_booking' hall.pk %}" class="btn btn-sm btn-lama-dark text-nowrap">
                         Book
                       </a>
                     </div>
-
                   </div>
                 </div>
 
               </article>
             </div>
-
           {% endfor %}
-
         </div>
-
       {% else %}
-
         <div class="lama-empty-state">
-
           <div class="lama-empty-icon">
             <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
           </div>
-
           <h3 class="h5 mb-2">No approved halls are currently available</h3>
-
           <p class="small text-muted-lama mb-3">
             Please check back soon or search all listings to see newly approved venues.
           </p>
-
           <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-dark">
             Go to Hall Search
           </a>
-
         </div>
-
       {% endif %}
-
     </div>
   </section>
 
 
+  <!-- Seamless Wave Transition into Beige Section -->
+  <div class="lama-section-waves" aria-hidden="true">
+    <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path
+        d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z"
+        fill="#E8DFD3">
+      </path>
+    </svg>
+  </div>
 
 
-  
   <!-- Explore by Event Type -->
   <section class="lama-section lama-section-beige">
     <div class="container">
-
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-
         <div>
           <span class="lama-eyebrow mb-1">Find Your Occasion</span>
-
           <h2 class="mb-2">Explore by Event Type</h2>
-
           <p class="text-muted-lama desc-max-md mb-0">
             Whatever the occasion, discover a space that makes it special.
           </p>
@@ -313,14 +282,11 @@
           Explore All Halls
           <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
         </a>
-
       </div>
 
       <div class="row g-4">
-
         <div class="col-6 col-lg-3">
-          <a href="{% url 'hall_search' %}?event_type=Wedding"
-             class="lama-event-card">
+          <a href="{% url 'hall_search' %}?event_type=Wedding" class="lama-event-card">
             <img src="{% static 'core/images/events/Wedding.jpg' %}" alt="Elegant wedding reception">
             <div class="lama-event-overlay">
               <h3>Weddings</h3>
@@ -330,8 +296,7 @@
         </div>
 
         <div class="col-6 col-lg-3">
-          <a href="{% url 'hall_search' %}?event_type=Birthday"
-             class="lama-event-card">
+          <a href="{% url 'hall_search' %}?event_type=Birthday" class="lama-event-card">
             <img src="{% static 'core/images/events/Birthday.jpg' %}" alt="Colourful birthday celebration">
             <div class="lama-event-overlay">
               <h3>Birthdays</h3>
@@ -341,9 +306,8 @@
         </div>
 
         <div class="col-6 col-lg-3">
-          <a href="{% url 'hall_search' %}?event_type=Graduation"
-             class="lama-event-card">
-            <img src="{% static 'core/images/events/Graduation.jpg' %}"  alt="Graduation celebration">
+          <a href="{% url 'hall_search' %}?event_type=Graduation" class="lama-event-card">
+            <img src="{% static 'core/images/events/Graduation.jpg' %}" alt="Graduation celebration">
             <div class="lama-event-overlay">
               <h3>Graduations</h3>
               <span>Celebrate every achievement</span>
@@ -352,214 +316,257 @@
         </div>
 
         <div class="col-6 col-lg-3">
-          <a href="{% url 'hall_search' %}?event_type=Family Gathering"
-             class="lama-event-card">
-            <img src="{% static 'core/images/events/Familly.jpg' %}"
-                 alt="Elegant family gathering">
+          <a href="{% url 'hall_search' %}?event_type=Family Gathering" class="lama-event-card">
+            <img src="{% static 'core/images/events/Familly.jpg' %}" alt="Elegant family gathering">
             <div class="lama-event-overlay">
               <h3>Family Gatherings</h3>
               <span>Bring everyone together</span>
             </div>
           </a>
         </div>
-
       </div>
     </div>
   </section>
 
 
-  <!-- How Lama Works -->
-  <section class="lama-section lama-section-beige">
+  <!-- Redesigned: How Booking with Lama Works (Connected Cards + Key Numbers) -->
+  <section class="lama-section">
     <div class="container">
+      <div class="row align-items-end g-4 mb-5">
+        <div class="col-lg-7">
+          <span class="lama-eyebrow mb-1">Simple Booking Journey</span>
+          <h2 class="mb-2">From venue discovery to confirmed booking in three steps</h2>
+          <p class="text-muted-lama desc-max-md mb-0">
+            No endless phone calls or hidden fees—compare Bahrain's approved halls, check open dates, and confirm online.
+          </p>
+        </div>
 
-      <div class="mb-5">
-        <span class="lama-eyebrow mb-1">Simple Process</span>
-
-        <h2 class="mb-2">How booking with Lama works</h2>
-
-        <p class="text-muted-lama desc-max-md mb-0">
-          From choosing a venue to confirming your payment, every step stays clear and organized.
-        </p>
+        <div class="col-lg-5">
+          <div class="lama-stat-strip">
+            <div>
+              <div class="lama-stat-value">{{ halls|length }}</div>
+              <div class="lama-stat-label">Approved Halls</div>
+            </div>
+            <div>
+              <div class="lama-stat-value">1&ndash;5</div>
+              <div class="lama-stat-label">Day Bookings</div>
+            </div>
+            <div>
+              <div class="lama-stat-value">BHD</div>
+              <div class="lama-stat-label">Transparent Rates</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="row g-4">
-
         <div class="col-md-4">
-          <div class="lama-step-editorial">
-            <span class="lama-step-serif-num">01</span>
-
-            <h3 class="h5 mb-2">Discover &amp; Compare</h3>
-
-            <p class="small text-muted-lama mb-0">
-              Filter approved halls by area, event type, guest capacity, and daily budget in BHD.
+          <div class="lama-step-box h-100 d-flex flex-column">
+            <div class="lama-step-top">
+              <span class="lama-step-num">1</span>
+              <span class="lama-step-connector" aria-hidden="true"></span>
+              <i class="fa-solid fa-compass text-brown-lama opacity-75" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 lama-serif mb-2">Discover &amp; Compare</h3>
+            <p class="small text-muted-lama mb-3 flex-grow-1">
+              Filter approved Bahrain venues by area, occasion, guest count, and daily BHD rate in seconds.
             </p>
+            <a href="{% url 'hall_search' %}" class="small fw-semibold text-brown-lama">
+              Browse directory <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="lama-step-editorial">
-            <span class="lama-step-serif-num">02</span>
-
-            <h3 class="h5 mb-2">Customize Your Event</h3>
-
-            <p class="small text-muted-lama mb-0">
-              Pick your date, choose 1 to 5 days, and optionally pair your hall with an event package or extra services.
+          <div class="lama-step-box h-100 d-flex flex-column">
+            <div class="lama-step-top">
+              <span class="lama-step-num">2</span>
+              <span class="lama-step-connector" aria-hidden="true"></span>
+              <i class="fa-solid fa-wand-magic-sparkles text-brown-lama opacity-75" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 lama-serif mb-2">Tailor Dates &amp; Extras</h3>
+            <p class="small text-muted-lama mb-3 flex-grow-1">
+              Reserve 1 to 5 consecutive dates and pair your venue with curated catering, photography, or floral services.
             </p>
+            <a href="{% url 'services' %}" class="small fw-semibold text-brown-lama">
+              Explore services <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="lama-step-editorial">
-            <span class="lama-step-serif-num">03</span>
-
-            <h3 class="h5 mb-2">Pay &amp; Manage Online</h3>
-
-            <p class="small text-muted-lama mb-0">
-              Complete checkout with BenefitPay or Credit Card, receive your booking code, and track everything under My Bookings.
+          <div class="lama-step-box h-100 d-flex flex-column">
+            <div class="lama-step-top">
+              <span class="lama-step-num">3</span>
+              <span class="lama-step-connector" aria-hidden="true"></span>
+              <i class="fa-solid fa-circle-check text-brown-lama opacity-75" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 lama-serif mb-2">Confirm &amp; Track Online</h3>
+            <p class="small text-muted-lama mb-3 flex-grow-1">
+              Pay securely via BenefitPay or Credit Card, receive your booking reference, and manage everything in one place.
             </p>
+            {% if user.is_authenticated %}
+              <a href="{% url 'my_bookings' %}" class="small fw-semibold text-brown-lama">
+                View my bookings <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+              </a>
+            {% else %}
+              <a href="{% url 'register' %}" class="small fw-semibold text-brown-lama">
+                Create free account <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+              </a>
+            {% endif %}
           </div>
         </div>
-
       </div>
     </div>
   </section>
 
 
+    <!-- Seamless Wave Transition into Beige Section -->
+  <div class="lama-section-waves" aria-hidden="true">
+    <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path
+        d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z"
+        fill="#E8DFD3">
+      </path>
+    </svg>
+  </div>
 
-  <!-- Popular Event Services Section -->
+
+  <!-- Redesigned: Popular Event Services (Spacious 2x2 Horizontal Split Cards) -->
   {% if services %}
-
-    <section class="lama-section">
+    <section class="lama-section lama-section-beige">
       <div class="container">
-
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-
           <div>
-            <span class="lama-eyebrow mb-1">Event Extras</span>
-            <h2 class="mb-1">Popular Event Services</h2>
+            <span class="lama-eyebrow mb-1">Curated Add-Ons</span>
+            <h2 class="mb-1">Elevate Your Gathering with Event Services</h2>
             <p class="text-muted-lama desc-max-md mb-0">
-              Explore a selection of optional services to make your event special.
+              Pair any hall booking with trusted hospitality, photography, floral styling, and entertainment.
             </p>
           </div>
 
-          <a href="{% url 'services' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+          <a href="{% url 'services' %}" class="btn btn-sm btn-lama-dark text-nowrap">
             View All Services
             <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
           </a>
-
         </div>
 
         <div class="row g-4">
-
           {% for service in services|slice:":4" %}
+            <div class="col-lg-6">
+              <article class="lama-pkg-row h-100">
+                <div class="row g-0 h-100">
 
-            <div class="col-md-6 col-lg-3">
-
-              <div class="lama-card h-100 d-flex flex-column"
-                   style="border-radius: 20px; overflow: hidden;">
-
-                {% if service.name == "Professional Photography" %}
-                  <img src="{% static 'core/images/services/photography.jpg' %}"
-                       alt="Professional event photography"
-                       class="w-100"
-                       style="height: 190px; object-fit: cover;">
-
-                {% elif service.name == "Event Catering" %}
-                  <img src="{% static 'core/images/services/catering.jpg' %}"
-                       alt="Event catering"
-                       class="w-100"
-                       style="height: 190px; object-fit: cover;">
-
-                {% elif service.name == "Floral Decoration" %}
-                  <img src="{% static 'core/images/services/floral arrangements.jpg' %}"
-                       alt="Floral event decoration"
-                       class="w-100"
-                       style="height: 190px; object-fit: cover;">
-
-                {% elif service.name == "DJ and Entertainment" %}
-                  <img src="{% static 'core/images/services/DJ.jpg' %}"
-                       alt="DJ and event entertainment"
-                       class="w-100"
-                       style="height: 190px; object-fit: cover;">
-                {% endif %}
-
-                <div class="p-4 d-flex flex-column flex-grow-1">
-
-                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-
-                    <span class="lama-status lama-status-accent">
-                      {{ service.category }}
-                    </span>
-
-                    <span class="fw-bold text-dark-lama lama-num">
-                      {{ service.price }} BHD
-                    </span>
-
+                  <div class="col-sm-5">
+                    {% if service.name == "Professional Photography" %}
+                      <img src="{% static 'core/images/services/photography.jpg' %}"
+                           alt="Professional event photography"
+                           class="lama-pkg-row-img">
+                    {% elif service.name == "Event Catering" %}
+                      <img src="{% static 'core/images/services/catering.jpg' %}"
+                           alt="Event catering"
+                           class="lama-pkg-row-img">
+                    {% elif service.name == "Floral Decoration" %}
+                      <img src="{% static 'core/images/services/floral arrangements.jpg' %}"
+                           alt="Floral event decoration"
+                           class="lama-pkg-row-img">
+                    {% elif service.name == "DJ and Entertainment" %}
+                      <img src="{% static 'core/images/services/DJ.jpg' %}"
+                           alt="DJ and event entertainment"
+                           class="lama-pkg-row-img">
+                    {% else %}
+                      <div class="lama-pkg-row-img bg-beige d-flex align-items-center justify-content-center text-brown-lama">
+                        <i class="fa-solid fa-concierge-bell fa-2x opacity-75" aria-hidden="true"></i>
+                      </div>
+                    {% endif %}
                   </div>
 
-                  <h3 class="h6 mb-2 text-dark-lama">
-                    {{ service.name }}
-                  </h3>
+                  <div class="col-sm-7 p-4 d-flex flex-column">
+                    <div class="lama-meta-line mb-2">
+                      <span class="fw-semibold text-brown-lama">{{ service.category }}</span>
+                      <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
+                      <span>Optional Add-On</span>
+                    </div>
 
-                  <p class="small text-muted-lama mb-0 flex-grow-1">
-                    {{ service.description }}
-                  </p>
+                    <h3 class="h5 lama-serif mb-2 text-dark-lama">
+                      {{ service.name }}
+                    </h3>
+
+                    <p class="small text-muted-lama mb-3 flex-grow-1">
+                      {{ service.description }}
+                    </p>
+
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                      <div>
+                        <span class="lama-price-tag fs-5">{{ service.price }}</span>
+                        <span class="small fw-semibold text-brown-lama">BHD</span>
+                      </div>
+                      <a href="{% url 'services' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                        Learn More
+                      </a>
+                    </div>
+                  </div>
 
                 </div>
-
-              </div>
+              </article>
             </div>
-
           {% endfor %}
-
         </div>
       </div>
     </section>
-
   {% endif %}
 
 
 
-  <!-- Closing Call to Action -->
-  <section class="lama-section pt-2">
+  <!-- Redesigned: Split Closing Call to Action (Guests + Hall Owners) -->
+  <section class="lama-section">
     <div class="container">
+      <div class="lama-cta-band">
+        <div class="row align-items-center g-4 g-lg-5">
 
-      <div class="lama-cta-band d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+          <div class="col-lg-7">
+            <span class="lama-hero-eyebrow mb-2">Ready to Celebrate?</span>
+            <h2 class="mb-3">
+              Book your next Bahrain gathering with confidence
+            </h2>
+            <p class="mb-4 desc-max-md">
+              Explore approved halls, compare real daily rates in BHD, and manage your reservation smoothly from start to finish.
+            </p>
 
-        <div>
-          <span class="lama-hero-eyebrow mb-2">Ready to Plan?</span>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
+                Explore Halls <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+              </a>
 
-          <h2 class="mb-2">
-            Find the right venue for your next gathering
-          </h2>
+              {% if user.is_authenticated %}
+                <a href="{% url 'my_bookings' %}" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
+                  My Bookings
+                </a>
+              {% else %}
+                <a href="{% url 'register' %}" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
+                  Register Free
+                </a>
+              {% endif %}
+            </div>
+          </div>
 
-          <p class="mb-0 desc-max-md">
-            Start exploring approved Bahrain halls or manage your upcoming bookings and venue listings in one place.
-          </p>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-
-          <a href="{% url 'hall_search' %}"
-             class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
-            Explore Halls
-          </a>
-
-          {% if user.is_authenticated %}
-
-            <a href="{% url 'my_bookings' %}"
-               class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
-              My Bookings
-            </a>
-
-          {% else %}
-
-            <a href="{% url 'register' %}"
-               class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
-              Register Free
-            </a>
-
-          {% endif %}
+          <div class="col-lg-5">
+            <div class="p-4"
+                 style="background-color: rgba(247, 243, 237, 0.08); border: 1px solid rgba(232, 223, 211, 0.22); border-radius: 16px;">
+              <div class="lama-hero-eyebrow mb-2">For Venue Owners</div>
+              <h3 class="h5 text-white lama-serif mb-2">Own an event hall in Bahrain?</h3>
+              <p class="small mb-3" style="color: #E7DDD0;">
+                List your space on Lama to showcase photos, manage blocked dates, and receive organized online bookings.
+              </p>
+              <div class="d-flex flex-wrap gap-3 small mb-3" style="color: #EAE2D6;">
+                <span><i class="fa-solid fa-check me-1" aria-hidden="true"></i>Owner dashboard</span>
+                <span><i class="fa-solid fa-check me-1" aria-hidden="true"></i>Calendar holds</span>
+              </div>
+              <a href="{% url 'register' %}" class="btn btn-sm btn-lama-nav-outline">
+                Partner With Lama &rarr;
+              </a>
+            </div>
+          </div>
 
         </div>
       </div>

@@ -599,20 +599,29 @@ def update_reported_issue(request, issue_id):
 
 
 
+
 def customer_account(request):
     if not request.user.is_authenticated:
         return redirect("login")
 
-    profile = get_object_or_404(UserProfile, user_id=request.user.pk)
+    if request.user.is_superuser:
+        return redirect("admin_dashboard")
+
+    profile = UserProfile.objects.filter(user_id=request.user.pk).first()
+
+    if profile is None:
+        messages.error(request, "Your account profile could not be found. Please contact the administrator.")
+        return redirect("home")
+
     if profile.role == "hall_owner":
         return redirect("owner_dashboard")
 
     bookings = Booking.objects.filter(customer_name=request.user.username).order_by("-event_date")
     payments = Payment.objects.filter( payer_name=request.user.username).order_by("-payment_date")
+
     context = {
-        "profile": profile,
-        "bookings": bookings,"payments": payments,"total_bookings": bookings.count(),
-        "upcoming_bookings": bookings.filter(status__in=["Pending", "Confirmed"],event_date__gte=timezone.now()).count(),"cancelled_bookings": bookings.filter(
-            status="Cancelled").count(),}
+        "profile": profile,"bookings": bookings,"payments": payments,"total_bookings": bookings.count(),
+        "upcoming_bookings": bookings.filter( status__in=["Pending", "Confirmed"],  event_date__gte=timezone.now()).count(),  "cancelled_bookings": bookings.filter( status="Cancelled").count(),}
 
     return render(request, "core/customer_account.html", context)
+

@@ -137,7 +137,7 @@
   </div>
 
   <!-- Main Content (Home and Services hero sections start from top behind the fixed navbar) -->
-  <main class="flex-grow-1 {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'services' %}lama-page-main{% endif %}">
+   <main class="flex-grow-1 {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'services' and request.resolver_match.url_name != 'about' and request.resolver_match.url_name != 'hall_search' %}lama-page-main{% endif %}"></main>
     <!-- Consistent Styled Flash Notifications Across All Pages & Roles -->
     {% if messages %}
       <div class="no-print {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'services' %}lama-flash-overlay{% else %}container pt-3{% endif %}">

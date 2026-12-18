@@ -4,13 +4,64 @@
 
 {% block content %}
   <!-- Page Header -->
-  <section class="lama-page-header">
-    <div class="container">
-      <span class="lama-eyebrow mb-1">Secure Checkout</span>
-      <h1 class="mb-1">Complete Your Payment</h1>
-      <p class="text-muted-lama mb-0">
-        Review your itemized reservation summary for <strong class="text-dark-lama">{{ hall.name }}</strong> and confirm payment.
-      </p>
+<!-- Redesigned Secure Checkout Hero Header (Starts Behind Navbar) -->
+  <section class="lama-hero-editorial" style="margin-top: -86px; min-height: 350px; padding-top: 120px; padding-bottom: 84px;">
+    <div class="container lama-hero-content">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 small" style="color: #E7DDD0;">
+          <a href="{% url 'home' %}" class="text-decoration-none" style="color: #EAD8C3;">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="{% url 'my_bookings' %}" class="text-decoration-none" style="color: #EAD8C3;">My Bookings</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white fw-semibold">Checkout &amp; Payment</span>
+        </div>
+      </nav>
+
+      <div class="row align-items-end g-4">
+        <div class="col-lg-8">
+          <span class="lama-hero-eyebrow mb-2">
+            <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>
+            Secure Checkout &middot; Step 2 of 3
+          </span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 3.6vw, 2.9rem);">
+            Complete Your Payment
+          </h1>
+          <p class="lama-hero-lead mb-0">
+            Review your itemized reservation summary for <strong class="text-white">{{ hall.name }}</strong> and confirm payment via BenefitPay or Credit Card.
+          </p>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="p-3 p-md-4"
+               style="background-color: rgba(247, 243, 237, 0.1); border: 1px solid rgba(232, 223, 211, 0.24); border-radius: 16px; backdrop-filter: blur(6px);">
+            <div class="d-flex justify-content-between align-items-baseline pb-2 mb-2"
+                 style="border-bottom: 1px solid rgba(232, 223, 211, 0.2);">
+              <span class="small" style="color: #D8CFC2;">Total Due</span>
+              <strong class="h4 text-white mb-0 lama-num">
+                {{ total_price }} <span class="fs-6 fw-normal" style="color: #EAD8C3;">BHD</span>
+              </strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1" style="color: #EAE2D6;">
+              <span>Reference</span>
+              <strong class="text-white lama-num">{{ booking.booking_code }}</strong>
+            </div>
+            <div class="d-flex justify-content-between small" style="color: #EAE2D6;">
+              <span>Event Date</span>
+              <strong class="text-white lama-num">{{ booking.event_date|date:"d M Y" }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Smooth Wave Transition into Cream Canvas -->
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z" fill="#F7F3ED"></path>
+      </svg>
     </div>
   </section>
 

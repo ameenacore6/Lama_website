@@ -1,28 +1,59 @@
 {% extends "core/base.html" %}
-
+{% load static %}
 {% block title %}My Account | Lama | لمة{% endblock %}
 
 {% block content %}
   <!-- Page Header -->
-  <section class="lama-page-header">
-    <div class="container">
-      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
-          <span class="lama-eyebrow mb-1">Customer Portal</span>
-          <h1 class="mb-1">My Account</h1>
-          <p class="text-muted-lama mb-0">
-            Welcome back, <strong class="text-dark-lama">{{ request.user.username }}</strong>. Manage your bookings, payment history, and personal information.
+<!-- Redesigned Customer Account Photographic Hero Header (Starts Behind Navbar) -->
+  <section class="lama-hero-full" style="margin-top: -86px; min-height: 380px; padding-top: 120px; padding-bottom: 84px; overflow: hidden;">
+    <img
+      src="{% static 'core/images/events/Wedding.jpg' %}"
+      alt="Bahrain event hall backdrop"
+      class="video-hero-background"
+      aria-hidden="true">
+    <div class="lama-hero-overlay" style="z-index: 1;" aria-hidden="true"></div>
+
+    <div class="container lama-hero-content" style="z-index: 2;">
+      <div class="row align-items-end g-4 mb-4">
+        <div class="col-lg-8">
+          <span class="lama-hero-eyebrow mb-2">
+            <i class="fa-regular fa-circle-user me-1" aria-hidden="true"></i>
+            Customer Portal &middot; Lama <span class="lama-brand-ar ms-1">لمة</span>
+          </span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 3.6vw, 2.9rem);">
+            Welcome back, {{ request.user.username }}
+          </h1>
+          <p class="lama-hero-lead mb-0">
+            Manage your venue bookings, view payment records, and keep your profile details up to date.
           </p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-          <a href="{% url 'report_issue' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+          <a href="{% url 'report_issue' %}" class="btn btn-lama-nav-outline text-nowrap">
             <i class="fa-solid fa-flag me-1" aria-hidden="true"></i>Report an Issue
           </a>
-          <a href="{% url 'halls' %}" class="btn btn-sm btn-lama-dark text-nowrap">
+          <a href="{% url 'halls' %}" class="btn btn-lama-nav-cream text-nowrap">
             <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
           </a>
         </div>
       </div>
+
+      <!-- Quick Section Jump Links -->
+      <nav aria-label="Account sections" class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid rgba(232, 223, 211, 0.25);">
+        <a href="#account-overview" class="btn-lama-nav-outline text-nowrap">Overview</a>
+        <a href="#account-bookings" class="btn-lama-nav-outline text-nowrap">My Bookings</a>
+        <a href="#account-payments" class="btn-lama-nav-outline text-nowrap">My Payments</a>
+        <a href="#account-profile" class="btn-lama-nav-outline text-nowrap">My Profile</a>
+      </nav>
+    </div>
+
+    <!-- Smooth Wave Transition into Cream Canvas -->
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z" fill="#F7F3ED"></path>
+      </svg>
+    </div>
+  </section>
 
       <!-- Quick Section Jump Links -->
       <nav aria-label="Account sections" class="d-flex flex-wrap gap-2 small">
@@ -243,5 +274,5 @@
         </div>
     </div>
 </section>
-
+</div></section
 {% endblock %}

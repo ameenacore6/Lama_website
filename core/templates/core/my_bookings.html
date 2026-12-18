@@ -1,28 +1,50 @@
 {% extends "core/base.html" %}
-
+{% load static %}
 {% block title %}My Bookings | Lama | لمة{% endblock %}
 
 {% block content %}
   <!-- Page Header -->
-  <section class="lama-page-header">
-    <div class="container">
+<!-- Page Header -->
+  <section class="lama-hero-full" style="margin-top: -86px; min-height: 360px; padding-top: 120px; padding-bottom: 84px; position: relative; overflow: hidden;">
+    <img src="{% static 'core/images/halls/aali-heritage-hall-03.jpg' %}" alt="" class="video-hero-background" aria-hidden="true">
+    <div class="lama-hero-overlay" style="z-index: 1;" aria-hidden="true"></div>
+
+    <div class="container lama-hero-content" style="z-index: 2;">
+      <nav aria-label="Breadcrumb" class="mb-3 small">
+        <div class="d-flex flex-wrap align-items-center gap-2 text-white-50">
+          <a href="{% url 'home' %}" class="text-white-50 text-decoration-none">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white fw-semibold">My Bookings</span>
+        </div>
+      </nav>
+
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-          <span class="lama-eyebrow mb-1">Customer Account</span>
-          <h1 class="mb-1">My Bookings</h1>
-          <p class="text-muted-lama mb-0">
+          <span class="lama-hero-eyebrow mb-2">Customer Account</span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 4vw, 2.85rem);">My Bookings</h1>
+          <p class="lama-hero-lead mb-0">
             Track your confirmed reservations, payment details, cancellations, and post-event reviews.
           </p>
         </div>
+
         <div class="d-flex flex-wrap gap-2">
-          <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-dark text-nowrap">
+          <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-nav-cream text-nowrap">
             <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
           </a>
-          <a href="{% url 'home' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+          <a href="{% url 'home' %}" class="btn btn-sm btn-lama-nav-outline text-nowrap">
             Back to Home
           </a>
         </div>
       </div>
+    </div>
+
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path
+          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
+          fill="#F7F3ED">
+        </path>
+      </svg>
     </div>
   </section>
 

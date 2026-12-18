@@ -1,31 +1,53 @@
 {% extends "core/base.html" %}
-
 {% load static %}
-
 
 {% block title %}About Lama | لمة — Bahrain Event Halls{% endblock %}
 
 {% block content %}
-  <!-- 1. About Lama Intro Band -->
 
-  
-  <section class="lama-page-header">
-    <div class="container">
-      <span class="lama-eyebrow mb-2">About Lama <span class="lama-brand-ar ms-1">لمة</span></span>
-      <h1 class="mb-3">Bringing Bahrain's event halls together in one place</h1>
-      <p class="text-muted-lama desc-max-prose mb-0">
-        Lama | لمة is a Bahrain-based event hall discovery and booking platform built to help families,
-        hosts, and organizers find the right venue for weddings, family gatherings, graduations, birthdays,
-        and special occasions.
-      </p>
+  <!-- 1. About Lama Video Hero -->
+  <section class="video-hero" style="margin-top: -86px;">
+    <video class="video-hero-background" autoplay muted loop playsinline>
+      <source src="{% static 'core/videos/about-lama.mp4' %}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <div class="video-hero-overlay" aria-hidden="true"></div>
+
+    <div class="video-hero-content">
+      <div class="container">
+        <span class="lama-eyebrow mb-2">
+          About Lama <span class="lama-brand-ar ms-1">لمة</span>
+        </span>
+
+        <h1 class="mb-3">
+          Bringing Bahrain's event halls together in one place
+        </h1>
+
+        <p class="desc-max-prose mb-0">
+          Lama | لمة is a Bahrain-based event hall discovery and booking platform built to help families,
+          hosts, and organizers find the right venue for weddings, family gatherings, graduations, birthdays,
+          and special occasions.
+        </p>
+      </div>
+    </div>
+
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path
+          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
+          fill="#F7F3ED">
+        </path>
+      </svg>
     </div>
   </section>
 
-  <!-- 2. Our Purpose -->
+
+  <!-- 2. Our Purpose (Editorial Story + Framed Photo) -->
   <section class="lama-section">
     <div class="container">
-      <div class="row g-4 align-items-center">
-        <div class="col-lg-7">
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
           <span class="lama-eyebrow mb-1">Our Purpose</span>
           <h2 class="mb-3">Making venue discovery and event planning clear and effortless</h2>
           <p class="text-muted-lama desc-max-prose mb-3">
@@ -39,29 +61,37 @@
           </p>
         </div>
 
-        <div class="col-lg-5">
-          <div class="lama-card p-4 p-md-5 bg-cream">
-            <span class="lama-eyebrow mb-2">Built for Bahrain</span>
-            <h3 class="h5 text-dark-lama mb-3">One organized workflow for every role</h3>
-            <ul class="list-unstyled small text-muted-lama mb-0 d-grid gap-3">
-              <li class="d-flex align-items-start gap-2">
-                <i class="fa-solid fa-check text-brown-lama mt-1" aria-hidden="true"></i>
-                <span><strong class="text-dark-lama">Customers</strong> search approved halls, reserve 1 to 5 consecutive days, pay online, and share verified reviews.</span>
-              </li>
-              <li class="d-flex align-items-start gap-2">
-                <i class="fa-solid fa-check text-brown-lama mt-1" aria-hidden="true"></i>
-                <span><strong class="text-dark-lama">Hall Owners</strong> list venues, manage photo galleries, block unavailable dates, and track bookings.</span>
-              </li>
-              <li class="d-flex align-items-start gap-2">
-                <i class="fa-solid fa-check text-brown-lama mt-1" aria-hidden="true"></i>
-                <span><strong class="text-dark-lama">Administrators</strong> review hall listings for approval and resolve reported user issues.</span>
-              </li>
-            </ul>
+        <div class="col-lg-6">
+          <div class="lama-about-photo-frame">
+            <img
+              src="{% static 'core/images/events/Familly.jpg' %}"
+              alt="Warm family gathering celebration in Bahrain"
+              class="lama-intro-photo shadow-sm"
+            >
+            <div class="lama-about-photo-note d-flex align-items-center justify-content-between gap-2">
+              <span>
+                <i class="fa-solid fa-heart text-brown-lama me-2" aria-hidden="true"></i>
+                Curated venues &amp; warm Bahraini hospitality
+              </span>
+              <span class="lama-brand-ar">لمة</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+
+  <!-- Wave Transition: Cream -> Beige -->
+  <div class="lama-section-waves" aria-hidden="true">
+    <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path
+        d="M0,52 C240,104 480,18 720,64 C960,110 1200,26 1440,68 L1440,120 L0,120 Z"
+        fill="#E8DFD3">
+      </path>
+    </svg>
+  </div>
+
 
   <!-- 3. What We Offer -->
   <section class="lama-section lama-section-beige">
@@ -126,52 +156,112 @@
     </div>
   </section>
 
-  <!-- 4. Why Choose Lama -->
+
+  <!-- Flipped Wave Transition: Beige -> Cream -->
+  <div class="lama-section-waves lama-section-waves-flip" aria-hidden="true">
+    <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path
+        d="M0,48 C280,100 560,16 840,62 C1100,104 1280,34 1440,66 L1440,120 L0,120 Z"
+        fill="#E8DFD3">
+      </path>
+    </svg>
+  </div>
+
+
+  <!-- 4. Redesigned: Why Choose Lama (Photo Mosaic Left + 3 Editorial Points Right) -->
   <section class="lama-section">
     <div class="container">
-      <div class="mb-5">
-        <span class="lama-eyebrow mb-1">Why Choose Lama</span>
-        <h2 class="mb-2">A calmer, more organized way to plan events</h2>
-        <p class="text-muted-lama desc-max-md mb-0">
-          Keep venue research, extras, and booking details together in one consistent platform.
-        </p>
-      </div>
+      <div class="row g-4 g-lg-5 align-items-center">
 
-      <div class="row g-4">
-        <div class="col-md-4">
-          <div class="lama-step-editorial">
-            <span class="lama-step-serif-num">01</span>
-            <h3 class="h5 mb-2">Everything in One Place</h3>
-            <p class="small text-muted-lama mb-0">
-              Explore halls, compare facilities, select optional packages or services, and check out without juggling separate tools.
-            </p>
+        <!-- Left: Asymmetrical 3-Photo Editorial Mosaic -->
+        <div class="col-lg-6">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="lama-occasion-tile lama-occasion-tile-lg">
+                <img
+                  src="{% static 'core/images/services/floral arrangements.jpg' %}"
+                  alt="Curated floral styling for Bahrain celebrations"
+                  class="lama-occasion-img"
+                >
+              </div>
+            </div>
+            <div class="col-sm-6 d-grid gap-3">
+              <div class="lama-occasion-tile lama-occasion-tile-sm">
+                <img
+                  src="{% static 'core/images/services/catering.jpg' %}"
+                  alt="Bahraini event catering and hospitality"
+                  class="lama-occasion-img"
+                >
+              </div>
+              <div class="lama-occasion-tile lama-occasion-tile-sm">
+                <img
+                  src="{% static 'core/images/events/Graduation.jpg' %}"
+                  alt="Graduation and milestone celebrations"
+                  class="lama-occasion-img"
+                >
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="col-md-4">
-          <div class="lama-step-editorial">
-            <span class="lama-step-serif-num">02</span>
-            <h3 class="h5 mb-2">Clear BHD Pricing</h3>
-            <p class="small text-muted-lama mb-0">
-              Daily hall rates, multi-day subtotals, packages, and additional services are itemized clearly before you confirm payment.
-            </p>
+        <!-- Right: Clean Stacked Reasons -->
+        <div class="col-lg-6">
+          <span class="lama-eyebrow mb-1">Why Choose Lama</span>
+          <h2 class="mb-2">A calmer, more organized way to plan events</h2>
+          <p class="text-muted-lama mb-4">
+            Keep venue research, extras, and booking details together in one consistent platform.
+          </p>
+
+          <div class="d-grid gap-4">
+            <div class="d-flex align-items-start gap-3 pb-3 border-bottom">
+              <span class="lama-step-serif-num mb-0">01</span>
+              <div>
+                <h3 class="h6 text-dark-lama mb-1">Everything in One Place</h3>
+                <p class="small text-muted-lama mb-0">
+                  Explore halls, compare facilities, select optional packages or services, and check out without juggling separate tools.
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-start gap-3 pb-3 border-bottom">
+              <span class="lama-step-serif-num mb-0">02</span>
+              <div>
+                <h3 class="h6 text-dark-lama mb-1">Clear BHD Pricing</h3>
+                <p class="small text-muted-lama mb-0">
+                  Daily hall rates, multi-day subtotals, packages, and additional services are itemized clearly before you confirm payment.
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-start gap-3">
+              <span class="lama-step-serif-num mb-0">03</span>
+              <div>
+                <h3 class="h6 text-dark-lama mb-1">Approved Venues &amp; Reviews</h3>
+                <p class="small text-muted-lama mb-0">
+                  Every public hall listing is reviewed by platform administrators, and customers can share verified feedback after completed events.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="col-md-4">
-          <div class="lama-step-editorial">
-            <span class="lama-step-serif-num">03</span>
-            <h3 class="h5 mb-2">Approved Venues &amp; Reviews</h3>
-            <p class="small text-muted-lama mb-0">
-              Every public hall listing is reviewed by platform administrators, and customers can share verified feedback after completed events.
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- 5. Contact Us (No invented phone, email, address, or social handles) -->
+
+  <!-- Wave Transition: Cream -> Beige -->
+  <div class="lama-section-waves" aria-hidden="true">
+    <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path
+        d="M0,45 C190,85 340,105 530,75 C760,35 850,20 1040,55 C1210,88 1330,105 1440,60 L1440,120 L0,120 Z"
+        fill="#E8DFD3">
+      </path>
+    </svg>
+  </div>
+
+
+  <!-- 5. Contact Us (Clean Balanced Layout — No Photo) -->
   <section id="contact" class="lama-section lama-section-beige">
     <div class="container">
       <div class="row g-4 align-items-start">
@@ -185,7 +275,6 @@
 
         <div class="col-lg-7">
           <div class="lama-card p-4 p-md-5">
-            <!-- Update the text below whenever you are ready to display your own official Bahrain contact details -->
             <div class="lama-contact-row">
               <div class="lama-contact-icon">
                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
@@ -228,26 +317,49 @@
     </div>
   </section>
 
-  <!-- 6. Call to Action -->
+
+  <!-- Flipped Wave Transition: Beige -> Cream -->
+  <div class="lama-section-waves lama-section-waves-flip" aria-hidden="true">
+    <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path
+        d="M0,54 C320,104 640,20 960,68 C1180,100 1320,38 1440,62 L1440,120 L0,120 Z"
+        fill="#E8DFD3">
+      </path>
+    </svg>
+  </div>
+
+
+  <!-- 6. Closing Call to Action with Photographic Background -->
   <section class="lama-section">
     <div class="container">
-      <div class="lama-cta-band d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
-        <div>
-          <span class="lama-hero-eyebrow mb-2">Start Exploring</span>
-          <h2 class="mb-2">Discover Bahrain's event halls and services</h2>
-          <p class="mb-0 desc-max-md">
-            Browse approved venues by area and capacity, or explore optional services to complete your celebration.
-          </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-          <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
-            Explore Halls
-          </a>
-          <a href="/services/" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
-            Explore Services
-          </a>
+      <div class="lama-cta-band position-relative overflow-hidden">
+        <img
+          src="{% static 'core/images/events/Wedding.jpg' %}"
+          alt="Bahrain event hall ready for celebration"
+          class="video-hero-background"
+          aria-hidden="true">
+        <div class="lama-hero-overlay" style="z-index: 1;" aria-hidden="true"></div>
+
+        <div class="position-relative d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" style="z-index: 2;">
+          <div>
+            <span class="lama-hero-eyebrow mb-2">Start Exploring</span>
+            <h2 class="mb-2">Discover Bahrain's event halls and services</h2>
+            <p class="mb-0 desc-max-md">
+              Browse approved venues by area and capacity, or explore optional services to complete your celebration.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+            <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
+              Explore Halls
+            </a>
+            <a href="{% url 'services' %}" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
+              Explore Services
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </section>
+
 {% endblock %}

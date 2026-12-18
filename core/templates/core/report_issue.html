@@ -3,13 +3,49 @@
 {% block title %}Report an Issue | Lama | لمة{% endblock %}
 
 {% block content %}
-  <section class="lama-page-header">
-    <div class="container">
-      <span class="lama-eyebrow mb-1">Support &amp; Assistance</span>
-      <h1 class="mb-1">Report an Issue</h1>
-      <p class="text-muted-lama desc-max-md mb-0">
-        Let our administrators know if you experience a problem with a venue listing, booking, or the platform.
-      </p>
+ <!-- Page Header -->
+  <section class="lama-hero-editorial" style="margin-top: -86px; min-height: 340px; padding-top: 120px; padding-bottom: 84px; position: relative; overflow: hidden;">
+    <div class="container lama-hero-content">
+      <nav aria-label="Breadcrumb" class="mb-3 small">
+        <div class="d-flex flex-wrap align-items-center gap-2 text-white-50">
+          <a href="{% url 'home' %}" class="text-white-50 text-decoration-none">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white fw-semibold">Report an Issue</span>
+        </div>
+      </nav>
+
+      <div class="row g-4 align-items-end justify-content-between">
+        <div class="col-lg-8">
+          <span class="lama-hero-eyebrow mb-2">Support &amp; Assistance</span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 4vw, 2.85rem);">Report an Issue</h1>
+          <p class="lama-hero-lead mb-0">
+            Let our administrators know if you experience a problem with a venue listing, booking, or the platform.
+          </p>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="p-3 rounded-3 small" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px);">
+            <div class="d-flex align-items-start gap-2 text-white">
+              <i class="fa-solid fa-shield-halved mt-1" style="color: #E8DFD3;" aria-hidden="true"></i>
+              <div>
+                <div class="fw-semibold mb-1">Direct Admin Review</div>
+                <div class="text-white-50" style="line-height: 1.45;">
+                  Every report is logged securely for the Lama admin team to investigate and follow up.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path
+          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
+          fill="#F7F3ED">
+        </path>
+      </svg>
     </div>
   </section>
 

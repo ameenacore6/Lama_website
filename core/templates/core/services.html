@@ -4,13 +4,14 @@
 
 {% block content %}
   <!-- Introductory Hero Section -->
-  <section class="lama-hall-banner-dark py-5">
-    <div class="container py-3 py-md-4">
-      <div class="row align-items-center g-4">
+<!-- Introductory Hero Section -->
+  <section class="lama-hero-editorial" style="min-height: 390px; padding-top: 132px; padding-bottom: 96px; position: relative; overflow: hidden;">
+    <div class="container lama-hero-content">
+      <div class="row g-4 align-items-end justify-content-between">
         <div class="col-lg-8">
-          <span class="lama-hero-eyebrow mt-4">Hospitality &amp; Event Extras</span>
-          <h1 class="display-6 text-white mb-3">Event Services by Lama</h1>
-          <p class="mb-4 desc-max-md" style="color: #E7DDD0;">
+          <span class="lama-hero-eyebrow mb-2">Hospitality &amp; Event Extras</span>
+          <h1 class="lama-hero-title mb-3" style="font-size: clamp(2.1rem, 4.2vw, 3.1rem);">Event Services by Lama</h1>
+          <p class="lama-hero-lead mb-4">
             Enhance your Bahrain event hall reservation with coordinated additional services.
             Browse available extras below and select them directly while booking your hall.
           </p>
@@ -23,7 +24,36 @@
             </a>
           </div>
         </div>
+
+        <div class="col-lg-4">
+          <div class="p-3 p-md-4 rounded-3 small" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px);">
+            <div class="text-white fw-semibold mb-2">Coordinated With Your Hall</div>
+            <div class="d-grid gap-2 text-white-50">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-camera" style="color: #E8DFD3; width: 16px;" aria-hidden="true"></i>
+                <span>Photography &amp; Event Coverage</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-utensils" style="color: #E8DFD3; width: 16px;" aria-hidden="true"></i>
+                <span>Buffet Catering &amp; Hospitality</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-spa" style="color: #E8DFD3; width: 16px;" aria-hidden="true"></i>
+                <span>Floral Styling &amp; DJ Entertainment</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path
+          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
+          fill="#F7F3ED">
+        </path>
+      </svg>
     </div>
   </section>
 

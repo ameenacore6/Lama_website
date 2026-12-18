@@ -4,27 +4,38 @@
 
 {% block content %}
   <!-- Admin Header -->
-  <section class="lama-page-header">
-    <div class="container">
+<!-- Admin Header -->
+  <section class="lama-hero-editorial" style="margin-top: -86px; min-height: 360px; padding-top: 120px; padding-bottom: 88px; position: relative; overflow: hidden;">
+    <div class="container lama-hero-content">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
-          <span class="lama-eyebrow mb-1">Platform Administration</span>
-          <h1 class="mb-1">Admin Dashboard</h1>
-          <p class="text-muted-lama mb-0">
+          <span class="lama-hero-eyebrow mb-2">Platform Administration</span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 4vw, 2.85rem);">Admin Dashboard</h1>
+          <p class="lama-hero-lead mb-0">
             Review pending hall submissions and manage reported user issues across Lama.
           </p>
         </div>
-        <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+
+        <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-nav-cream text-nowrap">
           <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>View Public Halls
         </a>
       </div>
 
       <!-- Quick Section Jump Links -->
-      <nav aria-label="Admin dashboard sections" class="d-flex flex-wrap gap-2 small">
-        <a href="#admin-overview" class="lama-subnav-link text-nowrap">Overview</a>
-        <a href="#admin-approvals" class="lama-subnav-link text-nowrap">Pending Approvals ({{ pending_count }})</a>
-        <a href="#admin-issues" class="lama-subnav-link text-nowrap">Reported Issues ({{ open_issues }} Open)</a>
+      <nav aria-label="Admin dashboard sections" class="d-flex flex-wrap gap-2 small pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.16);">
+        <a href="#admin-overview" class="lama-subnav-link text-nowrap" style="background: rgba(255, 255, 255, 0.12); color: #F7F3ED; border-color: rgba(255, 255, 255, 0.24);">Overview</a>
+        <a href="#admin-approvals" class="lama-subnav-link text-nowrap" style="background: rgba(255, 255, 255, 0.12); color: #F7F3ED; border-color: rgba(255, 255, 255, 0.24);">Pending Approvals ({{ pending_count }})</a>
+        <a href="#admin-issues" class="lama-subnav-link text-nowrap" style="background: rgba(255, 255, 255, 0.12); color: #F7F3ED; border-color: rgba(255, 255, 255, 0.24);">Reported Issues ({{ open_issues }} Open)</a>
       </nav>
+    </div>
+
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path
+          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
+          fill="#F7F3ED">
+        </path>
+      </svg>
     </div>
   </section>
 

@@ -3,27 +3,39 @@
 {% block title %}Edit {{ hall.name }} | Lama | لمة{% endblock %}
 
 {% block content %}
-  <section class="lama-page-header">
-    <div class="container">
-      <nav aria-label="Breadcrumb" class="mb-3">
-        <div class="lama-meta-line">
-          <a href="{% url 'owner_dashboard' %}" class="text-brown-lama">Owner Dashboard</a>
-          <span class="lama-meta-sep" aria-hidden="true">/</span>
-          <span class="text-dark-lama fw-semibold">Edit {{ hall.name }}</span>
+<!-- Page Header -->
+  <section class="lama-hero-editorial" style="margin-top: -86px; min-height: 340px; padding-top: 120px; padding-bottom: 84px; position: relative; overflow: hidden;">
+    <div class="container lama-hero-content">
+      <nav aria-label="Breadcrumb" class="mb-3 small">
+        <div class="d-flex flex-wrap align-items-center gap-2 text-white-50">
+          <a href="{% url 'owner_dashboard' %}" class="text-white-50 text-decoration-none">Owner Dashboard</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white fw-semibold">Edit {{ hall.name }}</span>
         </div>
       </nav>
+
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-          <span class="lama-eyebrow mb-1">Update Listing</span>
-          <h1 class="mb-1">Edit {{ hall.name }}</h1>
-          <p class="text-muted-lama mb-0">
+          <span class="lama-hero-eyebrow mb-2">Update Listing</span>
+          <h1 class="lama-hero-title mb-2" style="font-size: clamp(2rem, 4vw, 2.85rem);">Edit {{ hall.name }}</h1>
+          <p class="lama-hero-lead mb-0">
             Update venue information, pricing, event types, facilities, or address details.
           </p>
         </div>
-        <a href="{% url 'manage_hall_gallery' hall.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
+
+        <a href="{% url 'manage_hall_gallery' hall.pk %}" class="btn btn-sm btn-lama-nav-cream text-nowrap">
           <i class="fa-regular fa-images me-1" aria-hidden="true"></i>Manage Gallery
         </a>
       </div>
+    </div>
+
+    <div class="lama-section-waves lama-hero-bottom-wave" aria-hidden="true">
+      <svg class="lama-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path
+          d="M0,78 C360,24 720,116 1080,68 C1260,44 1360,72 1440,64 L1440,120 L0,120 Z"
+          fill="#F7F3ED">
+        </path>
+      </svg>
     </div>
   </section>
 
