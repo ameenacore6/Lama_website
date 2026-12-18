@@ -1,35 +1,6 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ hall.name }} | Lama</title>
-</head>
-<body>
-
-    <h1>{{ hall.name }}</h1>
-
-    <p><strong>Area:</strong> {{ hall.area }}</p>
-    <p><strong>Price:</strong> {{ hall.price }} BHD</p>
-    <p><strong>Capacity:</strong> {{ hall.max_capacity }} guests</p>
-    <p><strong>Rating:</strong> {{ hall.rating_avg }}/5</p>
-     <a href="{% url 'create_booking' hall.pk %}"> Book This Hall</a>
-    <h2>Event Types</h2>
-    <p>{{ hall.event_types|join:", " }}</p>
-
-    <h2>Facilities</h2>
-    <ul>
-        {% for facility in hall.facilities %}
-            <li>{{ facility }}</li>
-        {% endfor %}
-    </ul>
-
-    <h2>Location</h2>
-    <p>{{ hall.location.address }}</p>
-
-    <hr>{% extends "core/base.html" %}
-
+{% extends "core/base.html" %}
+{% load static %}
 {% block title %}{{ hall.name }} | Lama | لمة{% endblock %}
 
 {% block content %}
@@ -76,6 +47,28 @@
     <div class="container">
       <div class="row g-4 align-items-start">
         <!-- Left Column: Venue Details & Reviews -->
+
+<!-- Hall Photo Gallery -->
+<div class="lama-card p-3">
+  {% if hall_images %}
+    <div class="row g-3">
+      {% for image in hall_images %}
+        <div class="{% if forloop.first %}col-12{% else %}col-6{% endif %}">
+          <img
+            src="{% static image.image_path %}"
+            alt="{{ image.alt_text|default:hall.name }}"
+            class="w-100 rounded-3"
+            style="height: {% if forloop.first %}350px{% else %}180px{% endif %}; object-fit: cover;">
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="lama-empty-state">
+      <p class="small text-muted-lama mb-0">Photos for this hall will be available soon.</p>
+    </div>
+  {% endif %}
+</div>
+
         <div class="col-lg-8 d-grid gap-4">
           <!-- Suitable Event Types -->
           <div class="lama-card p-4">
@@ -110,22 +103,39 @@
             {% endif %}
           </div>
 
-          <!-- Location -->
-          <div class="lama-card p-4">
-            <span class="lama-eyebrow mb-1">Venue Address</span>
-            <h2 class="h4 mb-3">Location</h2>
-            <div class="d-flex align-items-start gap-3">
-              <div class="lama-contact-icon">
-                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              </div>
-              <div>
-                <div class="fw-semibold text-dark-lama mb-1">{{ hall.area }}, Kingdom of Bahrain</div>
-                <p class="small text-muted-lama mb-0">
-                  {{ hall.location.address|default:"Exact venue address provided upon booking confirmation." }}
-                </p>
-              </div>
-            </div>
-          </div>
+       <!-- Location -->
+<div class="lama-card p-4">
+    <span class="lama-eyebrow mb-1">Venue Address</span>
+    <h2 class="h4 mb-3">Location</h2>
+
+    <div class="d-flex align-items-start gap-3">
+      <div class="lama-contact-icon">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+      </div>
+
+      <div>
+        <div class="fw-semibold text-dark-lama mb-1">
+          {{ hall.area }}, Kingdom of Bahrain
+        </div>
+
+        <p class="small text-muted-lama mb-3">
+          {{ hall.location.address|default:"Address unavailable." }}
+        </p>
+
+        {% if hall.location.latitude and hall.location.longitude %}
+          <a
+            href="https://www.google.com/maps?q={{ hall.location.latitude }},{{ hall.location.longitude }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm btn-lama-outline"
+          >
+            <i class="fa-solid fa-map me-1" aria-hidden="true"></i>
+            View on Map
+          </a>
+        {% endif %}
+      </div>
+    </div>
+</div>
 
           <!-- Customer Reviews -->
           <div class="lama-card p-4">
@@ -208,9 +218,6 @@
                 <a href="{% url 'create_booking' hall.pk %}" class="btn btn-lama-dark w-100">
                   <i class="fa-solid fa-calendar-plus me-1" aria-hidden="true"></i>Book This Hall
                 </a>
-                <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline w-100">
-                  Compare Other Halls
-                </a>
               </div>
 
               {% if user.is_authenticated %}
@@ -229,22 +236,3 @@
 {% endblock %}
 
 
-    <h2>Customer Reviews</h2>
-{% if user.is_authenticated %}
-    <p><a href="{% url 'submit_review' hall.pk %}">Write a RevieW</a></p>
-{% endif %}
-    {% for review in reviews %}
-        <div>
-            <h3>{{ review.customer_name }} — {{ review.rating }}/5</h3>
-            <p>{{ review.comment }}</p>
-            <small>{{ review.created_at|date:"d M Y" }}</small>
-        </div>
-        <hr>
-    {% empty %}
-        <p>No reviews are available for this hall yet.</p>
-    {% endfor %}
-
-    <a href="{% url 'hall_search' %}">Back to Hall Search</a>
-
-</body>
-</html>

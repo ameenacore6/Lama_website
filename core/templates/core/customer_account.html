@@ -1,0 +1,247 @@
+{% extends "core/base.html" %}
+
+{% block title %}My Account | Lama | لمة{% endblock %}
+
+{% block content %}
+  <!-- Page Header -->
+  <section class="lama-page-header">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <span class="lama-eyebrow mb-1">Customer Portal</span>
+          <h1 class="mb-1">My Account</h1>
+          <p class="text-muted-lama mb-0">
+            Welcome back, <strong class="text-dark-lama">{{ request.user.username }}</strong>. Manage your bookings, payment history, and personal information.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'report_issue' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+            <i class="fa-solid fa-flag me-1" aria-hidden="true"></i>Report an Issue
+          </a>
+          <a href="{% url 'halls' %}" class="btn btn-sm btn-lama-dark text-nowrap">
+            <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Section Jump Links -->
+      <nav aria-label="Account sections" class="d-flex flex-wrap gap-2 small">
+        <a href="#account-overview" class="lama-subnav-link text-nowrap">Overview</a>
+        <a href="#account-bookings" class="lama-subnav-link text-nowrap">My Bookings</a>
+        <a href="#account-payments" class="lama-subnav-link text-nowrap">My Payments</a>
+        <a href="#account-profile" class="lama-subnav-link text-nowrap">My Profile</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container d-grid gap-5">
+      <!-- Overview KPI Cards -->
+      <section id="account-overview">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="lama-kpi-card">
+              <div class="lama-kpi-label">Total Bookings</div>
+              <div class="lama-kpi-value lama-num">{{ total_bookings }}</div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="lama-kpi-card">
+              <div class="lama-kpi-label">Upcoming Bookings</div>
+              <div class="lama-kpi-value lama-num">{{ upcoming_bookings }}</div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="lama-kpi-card">
+              <div class="lama-kpi-label">Cancelled Bookings</div>
+              <div class="lama-kpi-value lama-num">{{ cancelled_bookings }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- My Bookings Section -->
+      <section id="account-bookings">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+          <div>
+            <span class="lama-eyebrow mb-1">Reservations</span>
+            <h2 class="h3 mb-0">My Bookings</h2>
+          </div>
+          <a href="{% url 'halls' %}" class="btn btn-sm btn-lama-outline text-nowrap">
+            <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Book Another Hall
+          </a>
+        </div>
+
+        <div class="lama-card overflow-hidden">
+          {% if bookings %}
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead>
+                  <tr>
+                    <th>Booking Code</th>
+                    <th>Event Date</th>
+                    <th>Duration</th>
+                    <th>Total</th>
+                    <th>Booking Status</th>
+                    <th>Payment Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  {% for booking in bookings %}
+                    <tr>
+                      <td class="fw-semibold text-dark-lama lama-num">{{ booking.booking_code }}</td>
+                      <td class="lama-num">{{ booking.event_date|date:"d M Y" }}</td>
+                      <td class="lama-num">{{ booking.num_days }} day{{ booking.num_days|pluralize }}</td>
+                      <td class="fw-semibold text-dark-lama lama-num">{{ booking.total_price }} BHD</td>
+                      <td>
+                        <span class="lama-status {% if booking.status == 'Confirmed' or booking.status == 'Completed' %}lama-status-confirmed{% elif booking.status == 'Cancelled' %}lama-status-cancelled{% else %}lama-status-pending{% endif %}">
+                          {{ booking.status }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="lama-status {% if booking.payment_status == 'Paid' %}lama-status-confirmed{% else %}lama-status-accent{% endif %}">
+                          {{ booking.payment_status }}
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                          {% if booking.payment_status == "Paid" %}
+                            <a href="{% url 'booking_success' booking.pk %}" class="btn btn-sm btn-lama-outline text-nowrap">
+                              <i class="fa-solid fa-receipt me-1" aria-hidden="true"></i>Receipt
+                            </a>
+                          {% endif %}
+                          {% if booking.status == "Confirmed" %}
+                            <form method="POST"
+                                  action="{% url 'cancel_booking' booking.pk %}"
+                                  data-confirm-form
+                                  data-confirm-title="Cancel Booking"
+                                  data-confirm-message="Are you sure you want to cancel booking {{ booking.booking_code }}?"
+                                  data-confirm-warning="Please note that payments are non-refundable once cancelled."
+                                  data-confirm-btn="Yes, Cancel Booking"
+                                  class="d-inline m-0">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-sm btn-lama-danger-outline text-nowrap">
+                                <i class="fa-solid fa-ban me-1" aria-hidden="true"></i>Cancel
+                              </button>
+                            </form>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="lama-empty-state border-0 rounded-0">
+              <div class="lama-empty-icon">
+                <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
+              </div>
+              <h3 class="h6 mb-1">You haven't made any bookings yet</h3>
+              <p class="small text-muted-lama mb-3">
+                Explore approved event halls across Bahrain to plan your next gathering.
+              </p>
+              <a href="{% url 'halls' %}" class="btn btn-sm btn-lama-dark">
+                <i class="fa-solid fa-building-columns me-1" aria-hidden="true"></i>Explore Halls
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- My Payments Section -->
+      <section id="account-payments">
+        <div class="mb-3">
+          <span class="lama-eyebrow mb-1">Transactions</span>
+          <h2 class="h3 mb-0">My Payments</h2>
+        </div>
+
+        <div class="lama-card overflow-hidden">
+          {% if payments %}
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead>
+                  <tr>
+                    <th>Booking Reference</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  {% for payment in payments %}
+                    <tr>
+                      <td class="fw-semibold text-dark-lama lama-num">{{ payment.booking_reference }}</td>
+                      <td class="fw-semibold text-dark-lama lama-num">{{ payment.amount }} BHD</td>
+                      <td>{{ payment.payment_method }}</td>
+                      <td>
+                        <span class="lama-status {% if payment.payment_status == 'Paid' %}lama-status-confirmed{% else %}lama-status-pending{% endif %}">
+                          {{ payment.payment_status }}
+                        </span>
+                      </td>
+                      <td class="lama-num">{{ payment.payment_date|date:"d M Y, H:i" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center small text-muted-lama">
+              You don't have any payment records yet.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+
+<!-- My Profile Section -->
+
+<!-- My Profile Section -->
+<section id="account-profile">
+    <div class="lama-personal-section">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom">
+            <div class="lama-avatar-circle">
+                <i class="fa-regular fa-user fa-lg" aria-hidden="true"></i>
+            </div>
+            <div>
+                <span class="lama-eyebrow mb-1">Account Details</span>
+                <h2 class="h3 mb-0">My Profile</h2>
+            </div>
+        </div>
+
+        <div class="row g-3 small">
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-cream border h-100">
+                    <div class="text-muted-lama mb-1">Username</div>
+                    <div class="fw-semibold text-dark-lama">
+                        {{ request.user.username }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-cream border h-100">
+                    <div class="text-muted-lama mb-1">Email</div>
+                    <div class="fw-semibold text-dark-lama">
+                        {{ request.user.email|default:"Not added" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-cream border h-100">
+                    <div class="text-muted-lama mb-1">Phone</div>
+                    <div class="fw-semibold text-dark-lama">
+                        {{ profile.phone|default:"Not added" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

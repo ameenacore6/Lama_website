@@ -1,7 +1,18 @@
 {% extends "core/base.html" %}
-
+{% load static %}
 {% block title %}Explore Event Halls | Lama | لمة{% endblock %}
 
+<section class="video-hero">
+    <video class="video-hero-background" autoplay muted loop playsinline>
+        <source src="{% static 'core/videos/explore-halls.mp4' %}" type="video/mp4">
+    </video>
+
+    <div class="video-hero-overlay"></div>
+
+    <div class="video-hero-content">
+        <!-- Keep your existing Explore Halls heading and search form here -->
+    </div>
+</section>
 {% block content %}
   <!-- Page Header Band -->
   <section class="lama-page-header">
@@ -72,31 +83,60 @@
         <div class="row g-4">
           {% for hall in halls %}
             <div class="col-md-6 col-lg-4">
-              <article class="lama-card lama-card-hover h-100 d-flex flex-column">
-                <div class="lama-hall-banner">
-                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <span class="small fw-semibold text-brown-lama">
-                      <i class="fa-solid fa-location-dot me-1 opacity-75" aria-hidden="true"></i>{{ hall.area }}
-                    </span>
-                    <span class="small fw-semibold text-dark-lama lama-num">
-                      <i class="fa-solid fa-star lama-star-filled me-1" aria-hidden="true"></i>{{ hall.rating_avg }}/5
-                    </span>
-                  </div>
-                  <h2 class="h5 mb-1">
-                    <a href="{% url 'hall_details' hall.pk %}" class="text-decoration-none text-dark-lama">
-                      {{ hall.name }}
-                    </a>
-                  </h2>
-                  <div class="lama-meta-line">
-                    <span class="lama-num">
-                      <i class="fa-solid fa-users me-1 opacity-75" aria-hidden="true"></i>{{ hall.max_capacity }} guests max
-                    </span>
-                    {% if hall.is_featured %}
-                      <span class="lama-meta-sep" aria-hidden="true">&middot;</span>
-                      <span class="text-brown-lama fw-semibold">Featured</span>
-                    {% endif %}
-                  </div>
-                </div>
+              <article class="lama-card lama-card-hover h-100 d-flex flex-column" style="border-radius: 20px; overflow: hidden;">
+                
+<div class="position-relative" style="height: 230px; overflow: hidden; border-radius: 20px 20px 0 0;">
+
+    {% if hall.primary_image %}
+        <img
+            src="{% static hall.primary_image.image_path %}"
+            alt="{{ hall.primary_image.alt_text|default:hall.name }}"
+            class="w-100 h-100"
+            style="object-fit: cover;"
+        >
+    {% else %}
+        <div class="w-100 h-100 d-flex align-items-center justify-content-center"
+             style="background: #E8DFD3;">
+            <i class="fa-solid fa-building-columns fa-2x text-brown-lama"></i>
+        </div>
+    {% endif %}
+
+    <div class="position-absolute top-0 start-0 end-0 p-3 d-flex justify-content-between">
+        <span class="badge bg-white text-dark">
+            <i class="fa-solid fa-location-dot me-1"></i>
+            {{ hall.area }}
+        </span>
+
+        <span class="badge bg-white text-dark">
+            <i class="fa-solid fa-star lama-star-filled me-1"></i>
+            {{ hall.rating_avg }}/5
+        </span>
+    </div>
+
+</div>
+
+<div class="px-4 pt-3">
+    <h2 class="h5 mb-1">
+        <a href="{% url 'hall_details' hall.pk %}"
+           class="text-decoration-none text-dark-lama">
+            {{ hall.name }}
+        </a>
+    </h2>
+
+    <div class="lama-meta-line">
+        <span class="lama-num">
+            <i class="fa-solid fa-users me-1"></i>
+            {{ hall.max_capacity }} guests max
+        </span>
+
+        {% if hall.is_featured %}
+            <span class="lama-meta-sep">&middot;</span>
+            <span class="text-brown-lama fw-semibold">Featured</span>
+        {% endif %}
+    </div>
+</div>
+
+              
 
                 <div class="p-4 d-flex flex-column flex-grow-1">
                   {% if hall.event_types %}

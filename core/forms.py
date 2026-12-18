@@ -28,19 +28,30 @@ class HallSearchForm(forms.Form):
     min_capacity = forms.IntegerField(required=False,min_value=1,label="Minimum guest capacity")
 
 
+
 class BookingForm(forms.Form):
     event_type = forms.ChoiceField(choices=[], label="Event Type")
-    event_date = forms.DateField( widget=forms.DateInput(attrs={"type": "date"}), label="Event Date")
-    num_days = forms.IntegerField(min_value=1, max_value=5, initial=1, label="Number of Days")
-    event_package = forms.ModelChoiceField(queryset=EventPackage.objects.filter(is_available=True),required=False,label="Event Package",empty_label="No package")
-    additional_services = forms.ModelMultipleChoiceField( queryset=AdditionalService.objects.filter(is_available=True),required=False,
-        label="Additional Services", widget=forms.CheckboxSelectMultiple)
+
+    start_date = forms.DateField( widget=forms.DateInput(attrs={"type": "date"}),label="Start Date")
+    end_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}), label="End Date")
+    event_package = forms.ModelChoiceField(queryset=EventPackage.objects.filter(is_available=True),required=False, label="Event Package",empty_label="No package")
+    additional_services = forms.ModelMultipleChoiceField( queryset=AdditionalService.objects.filter(is_available=True), required=False,label="Additional Services",widget=forms.CheckboxSelectMultiple)
 
     def __init__(self, *args, **kwargs):
         event_types = kwargs.pop("event_types", [])
         super().__init__(*args, **kwargs)
-
         self.fields["event_type"].choices = [(event, event) for event in event_types]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        start_date = cleaned_data.get("start_date")
+        end_date = cleaned_data.get("end_date")
+        if start_date and end_date:
+            if end_date < start_date:
+                self.add_error("end_date", "End date must be after the start date.")
+            elif (end_date - start_date).days + 1 > 5:
+                self.add_error("end_date", "You can book a maximum of 5 consecutive days.")
+        return cleaned_data
 
 
 class ReviewForm(forms.Form):
@@ -54,10 +65,33 @@ class ReviewForm(forms.Form):
 class PaymentForm(forms.Form):
     payment_method = forms.ChoiceField(choices=[("BenefitPay", "BenefitPay"),("Credit Card", "Credit Card"), ],label="Payment Method" )
 
+
 class HallForm(forms.ModelForm):
+    address = forms.CharField(max_length=300,label="Hall Address")
+    latitude = forms.FloatField(min_value=-90,max_value=90,label="Latitude")
+    longitude = forms.FloatField(min_value=-180,max_value=180,label="Longitude" )
+
     class Meta:
         model = Hall
-        fields = ["name", "area", "price",  "max_capacity",  "event_types",  "facilities",  "location", ]
+        fields = [ "name",  "area",  "price", "max_capacity", "event_types", "facilities", ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            location = self.instance.location or {}
+            self.fields["address"].initial = location.get("address", "")
+            self.fields["latitude"].initial = location.get("latitude")
+            self.fields["longitude"].initial = location.get("longitude")
+
+    def save(self, commit=True):
+        hall = super().save(commit=False)
+        hall.location = {  "address": self.cleaned_data["address"],   "latitude": self.cleaned_data["latitude"],  "longitude": self.cleaned_data["longitude"],}
+        if commit:
+            hall.save()
+            self.save_m2m()
+
+        return hall
 
 
 
@@ -94,6 +128,16 @@ class ReportIssueForm(forms.Form):
     subject = forms.CharField(max_length=200, label="Subject")
     hall = forms.ModelChoiceField(queryset=Hall.objects.filter(approval_status="Approved"),required=False,label="Related Hall")
     description = forms.CharField( widget=forms.Textarea(attrs={"rows": 5}),label="Describe the Issue")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+
+
+class CustomerProfileForm(forms.Form):
+    email = forms.EmailField(label="Email Address")
+    phone = forms.CharField(max_length=30, required=False, label="Phone Number")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

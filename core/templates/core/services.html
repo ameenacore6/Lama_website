@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}
-
+{% load static %}
 {% block title %}Event Services | Lama | لمة{% endblock %}
 
 {% block content %}
@@ -8,7 +8,7 @@
     <div class="container py-3 py-md-4">
       <div class="row align-items-center g-4">
         <div class="col-lg-8">
-          <span class="lama-hero-eyebrow mb-2">Hospitality &amp; Event Extras</span>
+          <span class="lama-hero-eyebrow mt-4">Hospitality &amp; Event Extras</span>
           <h1 class="display-6 text-white mb-3">Event Services by Lama</h1>
           <p class="mb-4 desc-max-md" style="color: #E7DDD0;">
             Enhance your Bahrain event hall reservation with coordinated additional services.
@@ -27,92 +27,402 @@
     </div>
   </section>
 
-  <!-- Available Services Grid -->
-  <section class="lama-section">
-    <div class="container">
-      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
-          <span class="lama-eyebrow mb-1">Available Extras</span>
-          <h2 class="mb-1">Optional Event Services</h2>
-          <p class="text-muted-lama desc-max-md mb-0">
-            Transparent BHD pricing for each service. Services already included in a chosen event package are never charged twice.
-          </p>
+  
+
+
+<!-- Event Packages Section -->
+<section class="py-5">
+    <div class="container py-5">
+
+        <!-- Section Heading -->
+        <div class="text-center mb-5">
+            <span class="lama-hero-eyebrow">MADE FOR YOUR MOMENTS</span>
+
+            <h2 class="fw-bold text-brown-lama mt-2">
+                Explore Our Event Packages
+            </h2>
+
+            <p class="text-muted mx-auto mb-4" style="max-width: 550px;">
+                Complete event packages with carefully selected services
+                and details to make planning your celebration easier.
+            </p>
+
+            <a href="{% url 'hall_search' %}"
+               class="btn btn-lama-outline">
+                Explore Halls
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
         </div>
-        <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
-          Choose a Hall to Book <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-        </a>
-      </div>
 
-      {% if services %}
-        <div class="row g-4">
-          {% for service in services %}
-            <!-- Only display services that are currently available -->
-            {% if service.is_available %}
-              <div class="col-md-6 col-lg-4">
-                <article class="lama-card lama-card-hover h-100 d-flex flex-column">
-                  <div class="lama-hall-banner">
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                      <span class="lama-status lama-status-accent">{{ service.category }}</span>
-                      <span class="fw-bold text-dark-lama lama-num">{{ service.price }} BHD</span>
+        <!-- Packages -->
+        <div class="row g-4 align-items-stretch">
+
+            {% for package in packages %}
+
+            <div class="col-lg-4 d-flex">
+
+                <div class="w-100 d-flex flex-column">
+
+                    <!-- Package Image -->
+                    <div class="overflow-hidden"
+                         style="border-radius: 180px 180px 8px 8px;">
+
+                        {% if package.name == "Wedding Essentials" %}
+
+                            <img src="{% static 'core/images/events/Wedding package.jpg' %}"
+                                 alt="Wedding package"
+                                 class="w-100"
+                                 style="height: 350px; object-fit: cover;">
+
+                        {% elif package.name == "Corporate Event Package" %}
+
+                            <img src="{% static 'core/images/events/Corporate.jpg' %}"
+                                 alt="Corporate event package"
+                                 class="w-100"
+                                 style="height: 350px; object-fit: cover;">
+
+                        {% elif package.name == "Celebration Package" %}
+
+                            <img src="{% static 'core/images/events/Celebration.jpg' %}"
+                                 alt="Celebration package"
+                                 class="w-100"
+                                 style="height: 350px; object-fit: cover;">
+
+                        {% endif %}
+
                     </div>
-                    <h3 class="h5 mb-0 text-dark-lama">{{ service.name }}</h3>
-                  </div>
 
-                  <div class="p-4 d-flex flex-column flex-grow-1">
-                    <p class="small text-muted-lama mb-4 flex-grow-1">
-                      {{ service.description }}
+                    <!-- Package Information -->
+                    <div class="p-4 d-flex flex-column flex-grow-1"
+                         style="background-color: #e9dfd2; border-radius: 8px 8px 18px 18px;">
+
+                        <h3 class="fw-bold text-brown-lama mb-3">
+                            {{ package.name }}
+                        </h3>
+
+                        <!-- Package Description -->
+                        <p class="text-muted mb-4">
+
+                            {% if package.name == "Wedding Essentials" %}
+
+                                Make your wedding celebration special with
+                                professional photography, catering for up to
+                                50 guests and elegant floral arrangements.
+                                This package brings together three essential
+                                services to help create a memorable occasion.
+
+                            {% elif package.name == "Corporate Event Package" %}
+
+                                An ideal choice for company gatherings,
+                                networking events and business celebrations.
+                                Enjoy catering for up to 30 guests, two hours
+                                of professional photography and two hours
+                                of DJ entertainment.
+
+                            {% elif package.name == "Celebration Package" %}
+
+                                Celebrate birthdays, engagements and family
+                                occasions with three floral arrangements
+                                and two hours of DJ entertainment. A simple
+                                combination to add decoration and fun to
+                                your special gathering.
+
+                            {% else %}
+
+                                {{ package.description }}
+
+                            {% endif %}
+
+                        </p>
+
+                        <!-- What's Included -->
+                        <div class="mb-4">
+
+                            <p class="small fw-semibold text-brown-lama mb-3">
+                                WHAT'S INCLUDED
+                            </p>
+
+                            {% if package.name == "Wedding Essentials" %}
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-camera text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        Professional photography for up to 4 hours.
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-cup-hot text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        Buffet catering for up to 50 guests.
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-flower1 text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        5 floral table arrangements.
+                                    </span>
+                                </div>
+
+                            {% elif package.name == "Corporate Event Package" %}
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-cup-hot text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        Buffet catering for up to 30 guests, served for 1 hour.
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-camera text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        Professional photography for 2 hours.
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-music-note-beamed text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        DJ and entertainment for 2 hours.
+                                    </span>
+                                </div>
+
+                            {% elif package.name == "Celebration Package" %}
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-flower1 text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        3 floral arrangements for the event space.
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-music-note-beamed text-brown-lama"></i>
+                                    <span class="text-muted small">
+                                        DJ and entertainment for 2 hours.
+                                    </span>
+                                </div>
+
+                            {% else %}
+
+                                {% for service in package.included_services %}
+                                    <div class="d-flex align-items-start gap-2 mb-2">
+                                        <i class="bi bi-check2 text-brown-lama"></i>
+                                        <span class="text-muted small">
+                                            {{ service }}
+                                        </span>
+                                    </div>
+                                {% endfor %}
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Package Price -->
+                        <div class="mt-auto pt-3"
+                             style="border-top: 1px solid #ded3c6;">
+
+                            <small class="text-muted d-block">
+                                Package Price
+                            </small>
+
+                            <span class="fs-4 fw-bold text-brown-lama">
+                                BHD {{ package.price }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+                <div class="col-12 text-center">
+                    <p class="text-muted">
+                        No event packages are currently available.
                     </p>
+                </div>
 
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2">
-                      <span class="small text-muted-lama">Available during hall booking</span>
-                      <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline text-nowrap">
-                        Find a Hall
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            {% endif %}
-          {% endfor %}
+            {% endfor %}
+
         </div>
-      {% else %}
-        <div class="lama-empty-state">
-          <div class="lama-empty-icon">
-            <i class="fa-solid fa-concierge-bell" aria-hidden="true"></i>
-          </div>
-          <h3 class="h5 mb-2">No services are currently listed</h3>
-          <p class="small text-muted-lama mb-4">
-            Available event services will appear here once added. You can still browse and book approved halls across Bahrain.
-          </p>
-          <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-dark">Explore Halls</a>
-            <a href="{% url 'home' %}" class="btn btn-sm btn-lama-outline">Return to Home</a>
-          </div>
-        </div>
-      {% endif %}
     </div>
-  </section>
+</section>
 
-  <!-- Closing Navigation Banner -->
-  <section class="pb-5">
+
+<!-- Optional Event Services Section -->
+<section class="lama-section">
     <div class="container">
-      <div class="lama-cta-band d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
-        <div>
-          <span class="lama-hero-eyebrow mb-2">Plan Your Gathering</span>
-          <h2 class="mb-2">Ready to pair your venue with event services?</h2>
-          <p class="mb-0 desc-max-md">
-            Start by selecting an approved event hall in Bahrain, then customize your reservation with optional packages and services.
-          </p>
+
+        <!-- Section Heading -->
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+
+            <div>
+                <span class="lama-eyebrow mb-1">Available Extras</span>
+
+                <h2 class="mb-1">
+                    Optional Event Services
+                </h2>
+
+                <p class="text-muted-lama desc-max-md mb-0">
+                    Add individual services to your event and customise
+                    your celebration with flexible options.
+                </p>
+            </div>
+
+            <a href="{% url 'hall_search' %}"
+               class="btn btn-sm btn-lama-outline text-nowrap">
+                Choose a Hall to Book
+                <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+
         </div>
-        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-          <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2 text-nowrap">
-            Explore Halls
-          </a>
-          <a href="{% url 'home' %}" class="btn btn-lama-nav-outline px-4 py-2 text-nowrap">
-            Home
-          </a>
-        </div>
-      </div>
+
+        {% if services %}
+
+            <div class="row g-4">
+
+                {% for service in services %}
+
+                    {% if service.is_available %}
+
+                        <div class="col-md-6 col-lg-3">
+
+                            <article class="lama-card lama-card-hover h-100 d-flex flex-column"
+                                     style="border-radius: 20px; overflow: hidden;">
+
+                                <!-- Service Image -->
+                                {% if service.name == "Professional Photography" %}
+
+                                    <img src="{% static 'core/images/services/photography.jpg' %}"
+                                         alt="Professional event photography"
+                                         class="w-100"
+                                         style="height: 210px; object-fit: cover;">
+
+                                {% elif service.name == "Event Catering" %}
+
+                                    <img src="{% static 'core/images/services/catering.jpg' %}"
+                                         alt="Event catering"
+                                         class="w-100"
+                                         style="height: 210px; object-fit: cover;">
+
+                                {% elif service.name == "Floral Decoration" %}
+
+                                    <img src="{% static 'core/images/services/floral arrangements.jpg' %}"
+                                         alt="Floral event decoration"
+                                         class="w-100"
+                                         style="height: 210px; object-fit: cover;">
+
+                                {% elif service.name == "DJ and Entertainment" %}
+
+                                    <img src="{% static 'core/images/services/DJ.jpg' %}"
+                                         alt="DJ and event entertainment"
+                                         class="w-100"
+                                         style="height: 210px; object-fit: cover;">
+
+                                {% endif %}
+
+                                <!-- Service Information -->
+                                <div class="p-4 d-flex flex-column flex-grow-1">
+
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+
+                                        <span class="lama-status lama-status-accent">
+                                            {{ service.category }}
+                                        </span>
+
+                                        <span class="fw-bold text-dark-lama lama-num">
+                                            {{ service.price }} BHD
+                                        </span>
+
+                                    </div>
+
+                                    <h3 class="h5 mb-2 text-dark-lama">
+                                        {{ service.name }}
+                                    </h3>
+
+                                    <!-- Specific Service Description -->
+                                    <p class="small text-muted-lama mb-4 flex-grow-1">
+
+                                        {% if service.name == "Professional Photography" %}
+
+                                            Capture your event's special moments
+                                            with a professional photographer.
+                                            Includes up to 2 hours of photography
+                                            coverage and edited digital photos.
+
+                                        {% elif service.name == "Event Catering" %}
+
+                                            Provide your guests with a catered
+                                            buffet featuring a selection of
+                                            dishes. Includes food service for
+                                            up to 30 guests over 1 hour.
+
+                                        {% elif service.name == "Floral Decoration" %}
+
+                                            Add a decorative touch to your venue
+                                            with fresh floral arrangements.
+                                            Includes 3 table arrangements to
+                                            complement your event setting.
+
+                                        {% elif service.name == "DJ and Entertainment" %}
+
+                                            Keep your guests entertained with
+                                            music throughout your celebration.
+                                            Includes DJ services and music
+                                            entertainment for up to 2 hours.
+
+                                        {% else %}
+
+                                            {{ service.description }}
+
+                                        {% endif %}
+
+                                    </p>
+
+                                    <!-- Service Availability -->
+                                    <div class="pt-3 border-top">
+                                        <span class="small text-muted-lama">
+                                            Available as an optional booking extra
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="lama-empty-state">
+                <div class="lama-empty-icon">
+                    <i class="fa-solid fa-concierge-bell" aria-hidden="true"></i>
+                </div>
+
+                <h3 class="h5 mb-2">
+                    No services are currently listed
+                </h3>
+
+                <p class="small text-muted-lama mb-0">
+                    Available event services will appear here once added.
+                </p>
+            </div>
+
+        {% endif %}
+
     </div>
-  </section>
+</section>
+
+
 {% endblock %}

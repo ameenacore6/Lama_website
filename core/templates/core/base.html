@@ -58,10 +58,10 @@
 
           <div class="d-flex align-items-center gap-2">
             {% if user.is_authenticated %}
-              <a href="{% url 'my_account' %}" class="lama-nav-profile {% if request.resolver_match.url_name == 'my_account' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
-                <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
-                <span>My Account</span>
-              </a>
+               <a href="{% url 'my_account' %}" class="lama-nav-profile">
+    <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+    <span>My Account</span>
+</a>
               <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
                 {% csrf_token %}
                 <button type="submit" class="btn-lama-nav-ghost">
@@ -72,7 +72,7 @@
               <a href="{% url 'login' %}" class="btn-lama-nav-outline">
                 <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Sign In
               </a>
-              <a href="{% url 'signup' %}" class="btn-lama-nav-cream">
+              <a href="{% url 'register' %}" class="btn-lama-nav-cream">
                 <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Sign Up
               </a>
             {% endif %}
@@ -104,15 +104,12 @@
         <a class="lama-drawer-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">
           <i class="fa-solid fa-circle-info lama-icon-fixed me-2" aria-hidden="true"></i>About
         </a>
-        <a class="lama-drawer-link {% if request.resolver_match.url_name == 'terms' %}active{% endif %}" href="{% url 'terms' %}">
-          <i class="fa-solid fa-file-contract lama-icon-fixed me-2" aria-hidden="true"></i>Terms &amp; Conditions
-        </a>
-
+    
         {% if user.is_authenticated %}
           <hr class="my-2">
-          <a class="lama-drawer-link {% if request.resolver_match.url_name == 'my_account' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'my_account' %}">
-            <i class="fa-solid fa-circle-user lama-icon-fixed me-2" aria-hidden="true"></i>My Account
-          </a>
+          <a class="lama-drawer-link" href="{% url 'my_account' %}">
+    <i class="fa-solid fa-circle-user lama-icon-fixed me-2" aria-hidden="true"></i>My Account
+</a>
         {% endif %}
       </nav>
 
@@ -130,7 +127,7 @@
             <a href="{% url 'login' %}" class="btn btn-sm btn-lama-outline">
               <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Sign In
             </a>
-            <a href="{% url 'signup' %}" class="btn btn-sm btn-lama-dark">
+            <a href="{% url 'register' %}" class="btn btn-sm btn-lama-dark">
               <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Sign Up
             </a>
           </div>
@@ -229,14 +226,13 @@
             <li><a href="{% url 'halls' %}" class="lama-footer-link">Event Halls</a></li>
             <li><a href="{% url 'services' %}" class="lama-footer-link">Packages &amp; Services</a></li>
             <li><a href="{% url 'about' %}" class="lama-footer-link">About Us &amp; Contact</a></li>
-            <li><a href="{% url 'terms' %}" class="lama-footer-link">Terms &amp; Conditions</a></li>
           </ul>
         </div>
         <div class="col-6 col-lg-4">
           <h6 class="mb-3 lama-footer-heading">Bahrain Support</h6>
           <ul class="list-unstyled small mb-0 d-grid gap-2 lama-footer-text">
-            <li><i class="fa-regular fa-envelope lama-icon-fixed me-2 opacity-75" aria-hidden="true"></i>{{ support_email }}</li>
-            <li><i class="fa-solid fa-phone lama-icon-fixed me-2 opacity-75" aria-hidden="true"></i>{{ support_phone }}</li>
+            <li><i class="fa-regular fa-envelope lama-icon-fixed me-2 opacity-75" aria-hidden="true"></i> <a href="mailto:info@lama.bh" class="lama-footer-link">info@lama.bh</a></li>
+            <li><i class="fa-solid fa-phone lama-icon-fixed me-2 opacity-75" aria-hidden="true"></i><a href="tel:+97339993999" class="lama-footer-link">+973 3999 3999</a></li>
             <li class="pt-1"><a href="{% url 'about' %}#contact" class="lama-footer-link fw-semibold">Send an Enquiry &rarr;</a></li>
           </ul>
         </div>
@@ -247,6 +243,7 @@
       </div>
     </div>
   </footer>
+
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   {% block extra_scripts %}{% endblock %}

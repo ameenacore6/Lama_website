@@ -7,25 +7,29 @@ from django.core.files.storage import default_storage
 from django.views.decorators.http import require_POST
 from django.db.models import Q
 from decimal import Decimal
-from .models import Hall,UserProfile,HallReview, Booking,HallBlockedDate, Payment,HallImage,ReportedIssue,AdditionalService
+from .models import Hall,UserProfile,HallReview, Booking,HallBlockedDate, Payment,HallImage,ReportedIssue,AdditionalService,EventPackage
 from .forms import RegistrationForm, LoginForm, HallSearchForm, BookingForm, ReviewForm, PaymentForm, HallForm, OwnerBlockedDateForm, BusinessProfileForm, HallImageForm, ReportIssueForm
+
 
 
 def home(request):
     halls = Hall.objects.filter(approval_status="Approved")
-    services = AdditionalService.objects.filter(is_available=True).order_by("name")
-    return render(request, "core/home.html", { "halls": halls,"services": services })
+    for hall in halls:
+        hall.primary_image = HallImage.objects.filter( hall_id=hall.pk, is_primary=True ).first()
 
+    services = AdditionalService.objects.filter( is_available=True).order_by("name")
+    return render(request, "core/home.html", { "halls": halls,"services": services})
 
 def services(request):
-    available_services = AdditionalService.objects.filter( is_available=True).order_by("name")
-    return render(request, "core/services.html", {"services": available_services})
+    available_services = AdditionalService.objects.filter(  is_available=True).order_by("name")
+    available_packages = EventPackage.objects.filter( is_available=True).order_by("price")
+    return render(request, "core/services.html", {"services": available_services, "packages": available_packages})
 
 
 def about(request):
     return render(request, "core/about.html")
 
-    
+
 def about(request):
     return render(request, "core/about.html")
 
@@ -193,10 +197,6 @@ def edit_business_profile(request):
     return render(request, "core/edit_business_profile.html", { "form": form})
 
 
-    
-    # data to display in web 
-
-
 def register(request):
     if request.method == "POST":
         form = RegistrationForm(request.POST)
@@ -229,8 +229,11 @@ def user_logout(request):
     return redirect("home")
 
 
+
+
 def hall_search(request):
     form = HallSearchForm(request.GET or None)
+
     halls = Hall.objects.filter(approval_status="Approved")
     if form.is_valid():
         search = form.cleaned_data.get("search")
@@ -238,6 +241,7 @@ def hall_search(request):
         event_type = form.cleaned_data.get("event_type")
         max_price = form.cleaned_data.get("max_price")
         min_capacity = form.cleaned_data.get("min_capacity")
+
         if search:
             halls = halls.filter(name__icontains=search)
         if area:
@@ -249,91 +253,101 @@ def hall_search(request):
         if min_capacity is not None:
             halls = halls.filter(max_capacity__gte=min_capacity)
 
-    return render(request, "core/hall_search.html", {"form": form,"halls": halls})
+    for hall in halls:
+        hall.primary_image = HallImage.objects.filter(  hall_id=hall.pk,  is_primary=True).first()
+
+    return render(request, "core/hall_search.html", { "form": form,"halls": halls})
+
+
 
 
 def hall_details(request, hall_id):
-    hall = get_object_or_404( Hall,pk=hall_id,approval_status="Approved")
-    reviews = HallReview.objects.filter(hall_id=hall.pk).order_by("-created_at")
-    return render(request, "core/hall_details.html", {"hall": hall,"reviews": reviews})
+    hall = get_object_or_404(Hall, pk=hall_id, approval_status="Approved")
 
-
+    reviews = HallReview.objects.filter(  hall_id=hall.pk).order_by("-created_at")
+    hall_images = HallImage.objects.filter(  hall_id=hall.pk).order_by("-is_primary", "uploaded_at")
+    return render(request, "core/hall_details.html", { "hall": hall, "reviews": reviews, "hall_images": hall_images})
 def create_booking(request, hall_id):
-    hall = get_object_or_404(Hall, pk=hall_id, approval_status="Approved" )
+    hall = get_object_or_404(Hall, pk=hall_id, approval_status="Approved")
 
     if not request.user.is_authenticated:
         return redirect("login")
-    form = BookingForm(request.POST or None,event_types=hall.event_types)
+
+    form = BookingForm( request.POST or None, event_types=hall.event_types)
 
     if request.method == "POST" and form.is_valid():
 
-        event_date = form.cleaned_data["event_date"]
-        num_days = form.cleaned_data["num_days"]
+        start_date = form.cleaned_data["start_date"]
+        end_date = form.cleaned_data["end_date"]
+        num_days = (end_date - start_date).days + 1
         selected_package = form.cleaned_data["event_package"]
         selected_services = form.cleaned_data["additional_services"]
-        start_date = timezone.make_aware( timezone.datetime.combine(event_date, timezone.datetime.min.time()))
-        end_date = start_date + timedelta(days=num_days)
 
-        if event_date < timezone.localdate():
-            form.add_error("event_date", "Choose a future date.")
+        start_datetime = timezone.make_aware( datetime.combine(start_date, time.min))
+
+        end_datetime = timezone.make_aware(datetime.combine(end_date + timedelta(days=1), time.min))
+
+        if start_date < timezone.localdate():
+            form.add_error("start_date", "Choose a future date.")
+
         else:
+            existing_bookings = Booking.objects.filter(hall_id=hall.pk,status__in=["Pending", "Confirmed"])
 
-            existing_bookings = Booking.objects.filter(hall_id=hall.pk,status__in=["Pending", "Confirmed"] )
             overlapping = False
 
             for booking in existing_bookings:
-                booking_end = booking.event_date + timedelta( days=booking.num_days)
-                if start_date < booking_end and end_date > booking.event_date:
+                booking_end = booking.event_date + timedelta(days=booking.num_days)
+                if start_datetime < booking_end and end_datetime > booking.event_date:
                     overlapping = True
                     break
-
-            blocked_dates = HallBlockedDate.objects.filter(hall_id=hall.pk, blocked_date__gte=start_date,blocked_date__lt=end_date)
+            blocked_dates = HallBlockedDate.objects.filter( hall_id=hall.pk,blocked_date__gte=start_datetime, blocked_date__lt=end_datetime )
 
             if overlapping:
-                form.add_error( None,"This hall is already booked for those dates." )
+                form.add_error(None, "This hall is already booked for those dates.")
+
             elif blocked_dates.exists():
-                form.add_error( None,"The hall is unavailable on one or more selected dates.")
+                form.add_error( None, "The hall is unavailable on one or more selected dates.")
+
             else:
                 hall_total = hall.price * num_days
 
-                package_price = ( selected_package.price
-                     if selected_package
+                package_price = (selected_package.price if selected_package
                     else Decimal("0.00"))
+                included_services = (  selected_package.included_services if selected_package
+                    else [] )
 
-                included_services = (selected_package.included_services
-                    if selected_package
-                    else [])
-
-                extra_services = [ service
-                    for service in selected_services
+                extra_services = [
+                    service for service in selected_services
                     if service.name not in included_services]
 
-                services_total = sum((service.price for service in extra_services), Decimal("0.00"))
-                final_total = ( hall_total + package_price + services_total )
+                services_total = sum( (service.price for service in extra_services), Decimal("0.00"))
+                final_total = hall_total + package_price + services_total
                 package_data = None
 
                 if selected_package:
-                    package_data = { "package_id": str(selected_package.pk), "name": selected_package.name,
-                        "description": selected_package.description,"price": str(selected_package.price),
-                        "included_services": list( selected_package.included_services) }
-
+                    package_data = { "package_id": str(selected_package.pk),
+                        "name": selected_package.name, "description": selected_package.description,
+                        "price": str(selected_package.price),   "included_services": list(selected_package.included_services)}
                 services_data = []
+
                 for service in extra_services:
-                    services_data.append({
-                        "service_id": str(service.pk), "name": service.name,
-                        "category": service.category,"price": str(service.price) })
+                    services_data.append({ "service_id": str(service.pk),  "name": service.name, "category": service.category,  "price": str(service.price)})
 
                 booking = Booking.objects.create(
-                    booking_code=f"LAMA-{timezone.now().strftime('%Y%m%d%H%M%S')}",
-                    hall_id=hall.pk, customer_name=request.user.username,
-                    event_type=form.cleaned_data["event_type"], event_date=start_date,
-                    num_days=num_days, total_price=final_total,
-                    status="Pending", payment_status="Unpaid",
+                    booking_code=f"LAMA-{timezone.now().strftime('%Y%m%d%H%M%S')}", hall_id=hall.pk,
+                    customer_name=request.user.username, event_type=form.cleaned_data["event_type"],
+                    event_date=start_datetime, num_days=num_days, total_price=final_total,
+                    status="Pending",  payment_status="Unpaid",
                     package_details=package_data, selected_services=services_data)
+                return redirect("make_payment", booking_id=booking.pk)
 
-                return redirect( "make_payment",booking_id=booking.pk )
-
-    return render( request,"core/create_booking.html",{"form": form,"hall": hall})
+    packages = form.fields["event_package"].queryset
+    services = form.fields["additional_services"].queryset
+    context = {
+        "form": form, "hall": hall,"packages": packages,"services": services,
+        "selected_package_id": request.POST.get("event_package", ""),
+        "selected_service_ids": request.POST.getlist("additional_services")}
+    return render(request, "core/create_booking.html", context)
 
 
 def booking_success(request, booking_id):
@@ -377,28 +391,48 @@ def submit_review(request, hall_id):
     if not request.user.is_authenticated:
         return redirect("login")
 
-    hall = get_object_or_404( Hall, pk=hall_id, approval_status="Approved" )
+    profile = get_object_or_404(UserProfile, user_id=request.user.pk)
+    if profile.role != "customer":
+        return redirect("home")
+
+    hall = get_object_or_404( Hall, pk=hall_id, approval_status="Approved")
+    if request.method == "POST":
+        booking_id = request.POST.get("booking_id")
+    else:
+        booking_id = request.GET.get("booking_id")
+
+    if not booking_id:
+        messages.error(request, "Please select a valid booking.")
+        return redirect("my_bookings")
+
+    booking = get_object_or_404( Booking, pk=booking_id, hall_id=hall.pk, customer_name=request.user.username,status="Confirmed", payment_status="Paid")
+
+    payment_exists = Payment.objects.filter( booking_id=booking.pk,payment_status="Paid").exists()
+    event_end = booking.event_date + timedelta(days=booking.num_days)
+
+    if not payment_exists or event_end > timezone.now():
+        messages.error(  request, "You can only review a hall after your paid event has finished.")
+        return redirect("my_bookings")
+
+    existing_review = HallReview.objects.filter(hall_id=hall.pk,customer_name=request.user.username).first()
+
+    if existing_review:
+        messages.error(request, "You have already reviewed this hall.")
+        return redirect("my_bookings")
+
     if request.method == "POST":
         form = ReviewForm(request.POST)
 
         if form.is_valid():
-            booking_id = request.POST.get("booking_id")
-            booking = get_object_or_404( Booking, pk=booking_id,hall_id=hall.pk,customer_name=request.user.username,
-                status="Completed", payment_status="Paid")
-            existing_review = HallReview.objects.filter( booking_id=booking.pk).first()
-
-            if existing_review:
-                messages.error(request, "You have already reviewed this booking.")
-                return redirect("my_bookings")
-
-            HallReview.objects.create( hall_id=hall.pk, booking_id=booking.pk,customer_name=request.user.username,
-                rating=int(form.cleaned_data["rating"]),  comment=form.cleaned_data["comment"], created_at=timezone.now() )
-            messages.success(request, "Your verified review has been submitted.")
+            HallReview.objects.create(  hall_id=hall.pk, booking_id=booking.pk,customer_name=request.user.username,
+                rating=int(form.cleaned_data["rating"]),  comment=form.cleaned_data["comment"],  created_at=timezone.now() )
+            messages.success(request, "Your review has been submitted.")
             return redirect("hall_details", hall_id=hall.pk)
 
     else:
         form = ReviewForm()
-    return render(request, "core/submit_review.html", { "form": form, "hall": hall})
+
+    return render( request,  "core/submit_review.html",   {"form": form, "hall": hall})
 
 
 def make_payment(request, booking_id):
@@ -473,8 +507,7 @@ def report_issue(request):
             ReportedIssue.objects.create(
                 reporter_name=request.user.username,reporter_email=request.user.email,
                 subject=form.cleaned_data["subject"], description=form.cleaned_data["description"],
-                hall_id=hall.pk if hall else None,
-                status="Open",created_at=timezone.now())
+                hall_id=hall.pk if hall else None,status="Open",created_at=timezone.now())
             messages.success( request,  "Your issue has been submitted successfully." )
             return redirect("report_issue")
 
@@ -501,10 +534,7 @@ def admin_dashboard(request):
     if access:
         return access
 
-    pending_halls = Hall.objects.filter(
-        approval_status="Pending"
-    ).order_by("-created_at")
-
+    pending_halls = Hall.objects.filter( approval_status="Pending").order_by("-created_at")
     issues = ReportedIssue.objects.all().order_by("-created_at")
 
     context = {
@@ -514,9 +544,7 @@ def admin_dashboard(request):
         "pending_count": Hall.objects.filter(approval_status="Pending").count(),
         "approved_count": Hall.objects.filter(approval_status="Approved").count(),
         "rejected_count": Hall.objects.filter(approval_status="Rejected").count(),
-        "total_issues": issues.count(),
-        "open_issues": ReportedIssue.objects.filter(status="Open").count(),
-    }
+        "total_issues": issues.count(), "open_issues": ReportedIssue.objects.filter(status="Open").count(),}
 
     return render(request, "core/admin_dashboard.html", context)
 
@@ -565,3 +593,26 @@ def update_reported_issue(request, issue_id):
         messages.error(request, "Invalid issue status.")
 
     return redirect("admin_dashboard")
+
+
+
+
+
+
+def customer_account(request):
+    if not request.user.is_authenticated:
+        return redirect("login")
+
+    profile = get_object_or_404(UserProfile, user_id=request.user.pk)
+    if profile.role == "hall_owner":
+        return redirect("owner_dashboard")
+
+    bookings = Booking.objects.filter(customer_name=request.user.username).order_by("-event_date")
+    payments = Payment.objects.filter( payer_name=request.user.username).order_by("-payment_date")
+    context = {
+        "profile": profile,
+        "bookings": bookings,"payments": payments,"total_bookings": bookings.count(),
+        "upcoming_bookings": bookings.filter(status__in=["Pending", "Confirmed"],event_date__gte=timezone.now()).count(),"cancelled_bookings": bookings.filter(
+            status="Cancelled").count(),}
+
+    return render(request, "core/customer_account.html", context)

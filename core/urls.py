@@ -11,7 +11,7 @@ urlpatterns = [
     path("halls/<str:hall_id>/", views.hall_details, name="hall_detail"),
     path("services/", views.services, name="services"),
     path("about/", views.about, name="about"),
-    path("terms/", views.about, name="terms"),
+    
 
     # Authentication
     path("register/", views.register, name="register"),
@@ -25,10 +25,9 @@ urlpatterns = [
     path("cancel-booking/<str:booking_id>/", views.cancel_booking, name="cancel_booking"),
     path("halls/<str:hall_id>/review/", views.submit_review, name="submit_review"),
     path("make-payment/<str:booking_id>/", views.make_payment, name="make_payment"),
-
     # Owner dashboard
    path("owner-dashboard/", views.owner_dashboard, name="owner_dashboard"),
-    path("owner-dashboard/", views.owner_dashboard, name="my_account"),
+   path("my-account/", views.customer_account, name="my_account"),
     path("owner-dashboard/add-hall/", views.add_hall, name="add_hall"),
     path("owner-dashboard/edit-hall/<str:hall_id>/", views.edit_hall, name="edit_hall"),
     path("owner-dashboard/gallery/<str:hall_id>/", views.manage_hall_gallery, name="manage_hall_gallery"),

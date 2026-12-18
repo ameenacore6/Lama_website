@@ -132,7 +132,15 @@
                       {% endif %}
                     </div>
 
-                    {% if booking.status == "Confirmed" and booking.payment_status == "Paid" %}
+                   {% if booking.has_review %}
+    <span class="lama-status lama-status-confirmed">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>Review Submitted
+    </span>
+{% elif booking.can_review %}
+    <a href="{% url 'submit_review' booking.hall_id %}?booking_id={{ booking.id }}" class="btn btn-sm btn-lama-dark text-nowrap">
+        <i class="fa-regular fa-star me-1" aria-hidden="true"></i>Write a Review
+    </a>
+{% endif %}
                       <form method="POST"
                             action="{% url 'cancel_booking' booking.pk %}"
                             data-confirm-form
@@ -148,7 +156,7 @@
                       </form>
                     {% endif %}
                   </div>
-                {% endif %}
+            
               </div>
             </article>
           {% endfor %}
