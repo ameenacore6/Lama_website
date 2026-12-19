@@ -89,12 +89,7 @@ def about(request):
 # --------------------------------------------------
 
 def owner_access(request):
-    """
-    Check whether the current user is a hall owner.
-
-    Return the user's profile if access is allowed.
-    Otherwise, return None.
-    """
+  
 
     if not request.user.is_authenticated:
         return None
@@ -110,9 +105,7 @@ def owner_access(request):
 
 
 def admin_access(request):
-    """
-    Check whether the current user is a Django superuser.
-    """
+ 
 
     if not request.user.is_authenticated:
         return redirect("login")
@@ -262,107 +255,57 @@ def hall_details(request, hall_id):
 # --------------------------------------------------
 
 def create_booking(request, hall_id):
-    hall = get_object_or_404(
-        Hall,
-        pk=hall_id,
-        approval_status="Approved"
-    )
+    hall = get_object_or_404(Hall,pk=hall_id,approval_status="Approved" )
 
     if not request.user.is_authenticated:
         return redirect("login")
 
-    form = BookingForm(
-        request.POST or None,
-        event_types=hall.event_types
-    )
+    form = BookingForm( request.POST or None, event_types=hall.event_types)
 
     if request.method == "POST" and form.is_valid():
-
         start_date = form.cleaned_data["start_date"]
         end_date = form.cleaned_data["end_date"]
-
         num_days = (end_date - start_date).days + 1
-
         selected_package = form.cleaned_data["event_package"]
         selected_services = form.cleaned_data["additional_services"]
-
-        # Convert the selected dates into timezone-aware datetimes.
-        start_datetime = timezone.make_aware(
-            datetime.combine(start_date, time.min)
-        )
-
+        start_datetime = timezone.make_aware( datetime.combine(start_date, time.min))
         end_datetime = timezone.make_aware(
-            datetime.combine(
-                end_date + timedelta(days=1),
-                time.min
-            )
-        )
+            datetime.combine( end_date + timedelta(days=1), time.min ) )
 
-        # Check that the booking does not start in the past.
         if start_date < timezone.localdate():
-
             form.add_error(
-                "start_date",
-                "Choose a future date."
-            )
-
+                "start_date", "Choose a future date." )
         else:
             existing_bookings = Booking.objects.filter( hall_id=hall.pk,status="Confirmed")
             overlapping = False
 
             # Check whether any existing booking overlaps.
             for booking in existing_bookings:
+                booking_end = booking.event_date + timedelta( days=booking.num_days)
 
-                booking_end = booking.event_date + timedelta(
-                    days=booking.num_days
-                )
-
-                if (
-                    start_datetime < booking_end
-                    and end_datetime > booking.event_date
-                ):
+                if (start_datetime < booking_end and end_datetime > booking.event_date):
                     overlapping = True
                     break
 
-            # Check whether any selected date is blocked.
-            blocked_dates = HallBlockedDate.objects.filter(
-                hall_id=hall.pk,
-                blocked_date__gte=start_datetime,
-                blocked_date__lt=end_datetime
-            )
+            blocked_dates = HallBlockedDate.objects.filter( hall_id=hall.pk, blocked_date__gte=start_datetime, blocked_date__lt=end_datetime )
 
             if overlapping:
-
-                form.add_error(
-                    None,
-                    "This hall is already booked for those dates."
-                )
+                form.add_error( None, "This hall is already booked for those dates." )
 
             elif blocked_dates.exists():
-
-                form.add_error(
-                    None,
-                    "The hall is unavailable on one or more selected dates."
-                )
-
+                form.add_error( None, "The hall is unavailable on one or more selected dates." )
             else:
-
-                # Calculate the hall price.
                 hall_total = hall.price * num_days
 
-                # Calculate the selected package price.
                 package_price = (
                     selected_package.price
                     if selected_package
-                    else Decimal("0.00")
-                )
+                    else Decimal("0.00"))
 
-                # Find the services already included in the package.
                 included_services = (
                     selected_package.included_services
                     if selected_package
-                    else []
-                )
+                    else [] )
 
                 # Only charge for additional services not included
                 # in the selected package.
@@ -373,18 +316,9 @@ def create_booking(request, hall_id):
                 ]
 
                 services_total = sum(
-                    (
-                        service.price
-                        for service in extra_services
-                    ),
-                    Decimal("0.00")
-                )
+                    ( service.price for service in extra_services), Decimal("0.00"))
 
-                final_total = (
-                    hall_total
-                    + package_price
-                    + services_total
-                )
+                final_total = ( hall_total + package_price + services_total)
 
                 # Save the selected package details.
                 package_data = None
@@ -574,51 +508,26 @@ def submit_review(request, hall_id):
     if profile is None or profile.role != "customer":
         return redirect("home")
 
-    hall = get_object_or_404(
-        Hall,
-        pk=hall_id,
-        approval_status="Approved"
-    )
+    hall = get_object_or_404( Hall,  pk=hall_id,  approval_status="Approved")
 
-    # Get the booking ID.
     if request.method == "POST":
         booking_id = request.POST.get("booking_id")
     else:
         booking_id = request.GET.get("booking_id")
 
     if not booking_id:
-        messages.error(
-            request,
-            "Please select a valid booking."
-        )
+        messages.error( request, "Please select a valid booking.")
         return redirect("my_bookings")
 
-    # Find a booking belonging to this customer and hall.
-    booking = get_object_or_404(
-        Booking,
-        pk=booking_id,
-        hall_id=hall.pk,
-        customer_name=request.user.username,
-        status__in=["Confirmed", "Completed"],
-        payment_status="Paid"
-    )
+    booking = get_object_or_404( Booking, pk=booking_id, hall_id=hall.pk, customer_name=request.user.username,
+        status__in=["Confirmed", "Completed"],payment_status="Paid")
 
-    # Verify that payment was actually recorded.
-    payment_exists = Payment.objects.filter(
-        booking_id=booking.pk,
-        payment_status="Paid"
-    ).exists()
-
-    # Check that the event has finished.
-    event_end = booking.event_date + timedelta(
-        days=booking.num_days
-    )
+  
+    payment_exists = Payment.objects.filter(booking_id=booking.pk,payment_status="Paid").exists()
+    event_end = booking.event_date + timedelta( days=booking.num_days)
 
     if not payment_exists or event_end > timezone.now():
-        messages.error(
-            request,
-            "You can only review a hall after your paid event has finished."
-        )
+        messages.error( request, "You can only review a hall after your paid event has finished." )
         return redirect("my_bookings")
 
     # Mark the booking as Completed if necessary.
@@ -653,26 +562,15 @@ def submit_review(request, hall_id):
             )
 
             # Recalculate the hall's average rating.
-            ratings = HallReview.objects.filter(
-                hall_id=hall.pk
-            ).values_list("rating", flat=True)
-
+            ratings = HallReview.objects.filter( hall_id=hall.pk).values_list("rating", flat=True)
             ratings = list(ratings)
-
             if ratings:
                 hall.rating_avg = sum(ratings) / len(ratings)
                 hall.save()
 
-            messages.success(
-                request,
-                "Your review has been submitted successfully."
-            )
+            messages.success( request, "Your review has been submitted successfully.")
 
-            return redirect(
-                "hall_details",
-                hall_id=hall.pk
-            )
-
+            return redirect( "hall_details", hall_id=hall.pk  )
     else:
         form = ReviewForm()
 
@@ -698,73 +596,36 @@ def make_payment(request, booking_id):
     if not request.user.is_authenticated:
         return redirect("login")
 
-    booking = get_object_or_404(
-        Booking,
-        pk=booking_id,
-        customer_name=request.user.username
-    )
-
+    booking = get_object_or_404( Booking,pk=booking_id, customer_name=request.user.username)
     if booking.status == "Cancelled":
         messages.error(request, "This booking has been cancelled.")
         return redirect("my_bookings")
 
     if booking.payment_status == "Paid":
-        return redirect(
-            "booking_success",
-            booking_id=booking.pk
-        )
+        return redirect( "booking_success", booking_id=booking.pk)
 
-    hall = get_object_or_404(
-        Hall,
-        pk=booking.hall_id
-    )
-
+    hall = get_object_or_404( Hall, pk=booking.hall_id)
     form = PaymentForm(request.POST or None)
-
     if request.method == "POST" and form.is_valid():
 
         # Check whether another confirmed booking overlaps.
-        booking_end = booking.event_date + timedelta(
-            days=booking.num_days
-        )
-
-        existing_bookings = Booking.objects.filter(
-            hall_id=booking.hall_id,
-            status="Confirmed"
-        ).exclude(pk=booking.pk)
-
+        booking_end = booking.event_date + timedelta(days=booking.num_days )
+        existing_bookings = Booking.objects.filter(hall_id=booking.hall_id, status="Confirmed" ).exclude(pk=booking.pk)
         overlapping = False
 
         for existing_booking in existing_bookings:
-
-            existing_end = existing_booking.event_date + timedelta(
-                days=existing_booking.num_days
-            )
-
-            if (
-                booking.event_date < existing_end
-                and booking_end > existing_booking.event_date
-            ):
+            existing_end = existing_booking.event_date + timedelta( days=existing_booking.num_days)
+            if ( booking.event_date < existing_end and booking_end > existing_booking.event_date ):
                 overlapping = True
                 break
 
         # Check whether the hall has since been blocked.
-        blocked_dates = HallBlockedDate.objects.filter(
-            hall_id=booking.hall_id,
-            blocked_date__gte=booking.event_date,
-            blocked_date__lt=booking_end
-        )
+        blocked_dates = HallBlockedDate.objects.filter( hall_id=booking.hall_id, blocked_date__gte=booking.event_date, blocked_date__lt=booking_end)
 
         if overlapping or blocked_dates.exists():
-
             booking.status = "Cancelled"
             booking.save()
-
-            messages.error(
-                request,
-                "Sorry, this hall is no longer available for your selected dates. Your booking has been cancelled and payment was not processed."
-            )
-
+            messages.error( request, "Sorry, this hall is no longer available for your selected dates. Your booking has been cancelled and payment was not processed." )
             return redirect("my_bookings")
 
         # Only pending unpaid bookings can proceed to payment.
@@ -777,23 +638,17 @@ def make_payment(request, booking_id):
 
         # Check whether a payment record already exists.
         payment = Payment.objects.filter(
-            booking_id=booking.pk
-        ).first()
+            booking_id=booking.pk).first()
 
         if payment is None:
 
             Payment.objects.create(
-                booking_id=booking.pk,
-                booking_reference=booking.booking_code,
-                payer_name=request.user.username,
-                amount=booking.total_price,
+                booking_id=booking.pk, booking_reference=booking.booking_code,
+                payer_name=request.user.username, amount=booking.total_price,
                 payment_method=form.cleaned_data["payment_method"],
-                payment_status="Paid",
-                payment_date=timezone.now()
-            )
+                payment_status="Paid", payment_date=timezone.now())
 
         else:
-
             payment.booking_reference = booking.booking_code
             payment.payer_name = request.user.username
             payment.amount = booking.total_price
@@ -806,10 +661,7 @@ def make_payment(request, booking_id):
         booking.status = "Confirmed"
         booking.save()
 
-        messages.success(
-            request,
-            "Your payment has been recorded successfully."
-        )
+        messages.success( request, "Your payment has been recorded successfully." )
 
         return redirect(
             "booking_success",
@@ -945,47 +797,26 @@ def edit_hall(request, hall_id):
     profile = owner_access(request)
 
     if profile is None:
-        return redirect(
-            "login" if not request.user.is_authenticated else "home"
-        )
+        return redirect( "login" if not request.user.is_authenticated else "home")
 
-    hall = get_object_or_404(
-        Hall,
-        pk=hall_id,
-        owner_id=request.user.pk
-    )
-
+    hall = get_object_or_404( Hall, pk=hall_id, owner_id=request.user.pk)
     if request.method == "POST":
         form = HallForm(request.POST, instance=hall)
-
         if form.is_valid():
 
             updated_hall = form.save(commit=False)
-
             # Send edited hall details for approval again.
             updated_hall.approval_status = "Pending"
             updated_hall.save()
-
-            messages.success(
-                request,
-                "Hall details updated and sent for approval."
-            )
-
+            messages.success( request, "Hall details updated and sent for approval.")
             return redirect("owner_dashboard")
 
     else:
         form = HallForm(instance=hall)
 
-    context = {
-        "form": form,
-        "hall": hall,
-    }
+    context = { "form": form, "hall": hall, }
 
-    return render(
-        request,
-        "core/edit_hall.html",
-        context
-    )
+    return render(  request, "core/edit_hall.html", context)
 
 
 # --------------------------------------------------
@@ -1290,31 +1121,18 @@ def admin_dashboard(request):
     if access:
         return access
 
-    pending_halls = Hall.objects.filter(
-        approval_status="Pending"
-    ).order_by("-created_at")
+    pending_halls = Hall.objects.filter( approval_status="Pending").order_by("-created_at")
 
-    issues = ReportedIssue.objects.all().order_by(
-        "-created_at"
-    )
-
+    issues = ReportedIssue.objects.all().order_by( "-created_at")
     context = {
         "pending_halls": pending_halls,
         "issues": issues,
         "total_halls": Hall.objects.count(),
-        "pending_count": Hall.objects.filter(
-            approval_status="Pending"
-        ).count(),
-        "approved_count": Hall.objects.filter(
-            approval_status="Approved"
-        ).count(),
-        "rejected_count": Hall.objects.filter(
-            approval_status="Rejected"
-        ).count(),
+        "pending_count": Hall.objects.filter(approval_status="Pending").count(),
+        "approved_count": Hall.objects.filter( approval_status="Approved").count(),
+        "rejected_count": Hall.objects.filter( approval_status="Rejected").count(),
         "total_issues": issues.count(),
-        "open_issues": ReportedIssue.objects.filter(
-            status="Open"
-        ).count(),
+        "open_issues": ReportedIssue.objects.filter(  status="Open" ).count(),
     }
 
     return render(
@@ -1355,59 +1173,34 @@ def reject_hall(request, hall_id):
     if access:
         return access
 
-    hall = get_object_or_404(
-        Hall,
-        pk=hall_id,
-        approval_status="Pending"
-    )
+    hall = get_object_or_404( Hall, pk=hall_id, approval_status="Pending")
 
     hall.approval_status = "Rejected"
     hall.save()
 
-    messages.warning(
-        request,
-        f"{hall.name} has been rejected."
-    )
-
+    messages.warning(request,   f"{hall.name} has been rejected.")
     return redirect("admin_dashboard")
 
 
 @require_POST
 def update_reported_issue(request, issue_id):
     access = admin_access(request)
-
     if access:
         return access
-
-    issue = get_object_or_404(
-        ReportedIssue,
-        pk=issue_id
-    )
+    issue = get_object_or_404( ReportedIssue, pk=issue_id )
 
     new_status = request.POST.get("status")
 
-    allowed_statuses = [
-        "Open",
-        "In Progress",
-        "Resolved",
-        "Closed"
-    ]
+    allowed_statuses = ["Open",  "In Progress",  "Resolved",  "Closed" ]
 
     if new_status in allowed_statuses:
-
         issue.status = new_status
         issue.save()
 
-        messages.success(
-            request,
-            "Issue status updated."
-        )
+        messages.success( request,"Issue status updated.")
 
     else:
-        messages.error(
-            request,
-            "Invalid issue status."
-        )
+        messages.error( request, "Invalid issue status.")
 
     return redirect("admin_dashboard")
 
