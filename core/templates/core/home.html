@@ -63,23 +63,7 @@
             </div>
           </form>
 
-          <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
-            <a href="{% url 'hall_search' %}" class="btn btn-lama-nav-cream px-4 py-2">
-              Explore All Halls
-              <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-            </a>
 
-            {% if user.is_authenticated %}
-              <a href="{% url 'my_bookings' %}" class="btn btn-lama-nav-outline px-4 py-2">
-                <i class="fa-solid fa-calendar-check me-1" aria-hidden="true"></i>
-                My Bookings
-              </a>
-            {% else %}
-              <a href="{% url 'register' %}" class="btn btn-lama-nav-outline px-4 py-2">
-                Create an Account
-              </a>
-            {% endif %}
-          </div>
         </div>
 
         <!-- Top-Rated Hall Spotlight -->
@@ -297,10 +281,6 @@
           </p>
         </div>
 
-        <a href="{% url 'hall_search' %}" class="btn btn-sm btn-lama-outline">
-          Explore All Halls
-          <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-        </a>
       </div>
 
       <div class="row g-4">
@@ -517,9 +497,7 @@
                         <span class="lama-price-tag fs-5">{{ service.price }}</span>
                         <span class="small fw-semibold text-brown-lama">BHD</span>
                       </div>
-                      <a href="{% url 'services' %}" class="btn btn-sm btn-lama-outline text-nowrap">
-                        Learn More
-                      </a>
+                    
                     </div>
                   </div>
 

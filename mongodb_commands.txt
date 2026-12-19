@@ -113,7 +113,8 @@ db.halls.insertMany([
 |         event_types: ["Wedding", "Birthday", "Corporate Gala"],
 |         facilities: ["Parking", "Sound System", "Catering Prep", "Stage Lighting"],
 |         location: {address: "Zallaq, Southern Governorate, Bahrain",latitude: 26.0320,longitude: 50.4900},created_at: new Date()
-|     },{
+|     },
+{
     name: "Amwaj Island Grand Hall", area: "Amwaj Islands",
     price: NumberDecimal("550.00"), max_capacity: NumberInt(450),
     rating_avg: 4.8, is_featured: true,
@@ -492,3 +493,27 @@ db.bookings.createIndex( { hall_id: 1, status: 1, event_date: 1 },
 // Improve searches for available services by category and price.
 db.services.createIndex({ is_available: 1, category: 1, price: 1 },
     { name: "idx_services_availability_category_price" })
+
+
+// aggregate to see refrences 
+
+db.halls.aggregate([{ $lookup: { from: "user_profiles", localField: "owner_id", foreignField: "user_id", as: "owner" } },
+ { $project: { name: 1, owner_id: 1, owner_business: "$owner.business_name" } }])
+
+db.bookings.aggregate([{ $lookup: { from: "halls", localField: "hall_id", foreignField: "_id", as: "hall" } }, 
+{ $project: { booking_code: 1, customer_name: 1, hall_id: 1, hall_name: "$hall.name", event_date: 1, status: 1 } }])
+
+db.payments.aggregate([{ $lookup: { from: "bookings", localField: "booking_id", foreignField: "_id", as: "booking" } }, 
+{ $project: { booking_id: 1, booking_code: "$booking.booking_code", amount: 1, payment_status: 1 } }])
+
+db.blocked_dates.aggregate([{ $lookup: { from: "halls", localField: "hall_id", foreignField: "_id", as: "hall" } }, 
+{ $project: { hall_id: 1, hall_name: "$hall.name", date: 1, reason: 1 } }])
+
+db.reviews.aggregate([{ $lookup: { from: "halls", localField: "hall_id", foreignField: "_id", as: "hall" } }, 
+{ $project: { hall_id: 1, hall_name: "$hall.name", booking_id: 1, rating: 1, comment: 1 } }])
+
+db.hall_images.aggregate([{ $lookup: { from: "halls", localField: "hall_id", foreignField: "_id", as: "hall" } }, 
+{ $project: { hall_id: 1, hall_name: "$hall.name", image_path: 1, is_primary: 1 } }])
+
+db.user_profiles.aggregate([{ $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "user" } },
+ { $project: { user_id: 1, business_name: 1, user: 1 } }])

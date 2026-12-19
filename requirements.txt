@@ -1,0 +1,5 @@
+
+Django==5.2.19
+django-mongodb-backend==6.1.0
+python-dotenv>=1.0
+Pillow>=10.0

@@ -48,7 +48,7 @@ class BookingForm(forms.Form):
         end_date = cleaned_data.get("end_date")
         if start_date and end_date:
             if end_date < start_date:
-                self.add_error("end_date", "End date must be after the start date.")
+                self.add_error("end_date", "End date cannot be before the start date.")     
             elif (end_date - start_date).days + 1 > 5:
                 self.add_error("end_date", "You can book a maximum of 5 consecutive days.")
         return cleaned_data
